@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./supabase-config.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600">
+<style>
+:root{--ap-bg:#F5F7FB;--ap-ink:#0F172A;--ap-ink2:#475569;--ap-ink3:#64748B;--ap-ink4:#94A3B8;--ap-glass:rgba(255,255,255,0.68);--ap-glass2:rgba(255,255,255,0.9);--ap-bd:rgba(255,255,255,0.88);--ap-sh:0 8px 32px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9);--ap-line:rgba(15,23,42,0.06);--ap-line2:rgba(15,23,42,0.10);--ap-field:rgba(255,255,255,0.8);--ap-hover:rgba(255,255,255,0.6);--ap-chip:rgba(15,23,42,0.05);--ap-btn:#0F172A;--ap-btn-ink:#FFFFFF;--ap-btn-sh:0 6px 20px rgba(15,23,42,0.16), inset 0 1px 0 rgba(255,255,255,0.14);--ap-act:rgba(255,255,255,0.92);--ap-act-sh:0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 #fff;--ap-pos:#059669;--ap-pos-bg:rgba(16,185,129,0.12);--ap-neg:#E11D48;--ap-neg-bg:rgba(244,63,94,0.10);--ap-tag:rgba(224,228,255,0.8);--ap-tag-ink:#4338CA;--ap-orb1:#FDE4D2;--ap-orb2:#E0E4FF;--ap-orb3:#D8F1FF;--ap-hero:radial-gradient(120% 120% at 0% 0%, #B9BCF7 0%, rgba(185,188,247,0) 55%), radial-gradient(120% 140% at 100% 100%, #FBCDB0 0%, rgba(251,205,176,0) 60%), linear-gradient(160deg, #D7D9FB, #F3DDEB 55%, #FDE4D2)}
+[data-theme="dusk"]{color-scheme:dark;--ap-bg:#0A0B18;--ap-ink:#ECEEF8;--ap-ink2:#A6ACC4;--ap-ink3:#8A90AA;--ap-ink4:#5E6480;--ap-glass:rgba(23,25,46,0.58);--ap-glass2:rgba(22,24,44,0.94);--ap-bd:rgba(255,255,255,0.08);--ap-sh:0 8px 32px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06);--ap-line:rgba(255,255,255,0.07);--ap-line2:rgba(255,255,255,0.12);--ap-field:rgba(255,255,255,0.05);--ap-hover:rgba(255,255,255,0.05);--ap-chip:rgba(255,255,255,0.07);--ap-btn:#ECEEF8;--ap-btn-ink:#0A0B18;--ap-btn-sh:0 6px 24px rgba(0,0,0,0.4);--ap-act:rgba(255,255,255,0.09);--ap-act-sh:inset 0 1px 0 rgba(255,255,255,0.08);--ap-pos:#34D399;--ap-pos-bg:rgba(52,211,153,0.14);--ap-neg:#FB7185;--ap-neg-bg:rgba(251,113,133,0.14);--ap-tag:rgba(129,140,248,0.16);--ap-tag-ink:#C7CBFF;--ap-orb1:#6D4AA8;--ap-orb2:#2F3D99;--ap-orb3:#8A4B55;--ap-hero:radial-gradient(120% 120% at 0% 0%, #5B4BB7 0%, rgba(91,75,183,0) 55%), radial-gradient(120% 140% at 100% 100%, #C27F6C 0%, rgba(194,127,108,0) 60%), linear-gradient(160deg, #1D1A44, #3A2D63 55%, #6A475C)}
+html,body{margin:0;background:#F5F7FB;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ap-ink);text-decoration:none}a:hover{color:var(--ap-ink2)}
+button,input{font-family:inherit}
+::selection{background:rgba(129,140,248,0.3)}
+:focus-visible{outline:2px solid rgba(129,140,248,0.7);outline-offset:2px}
+input::placeholder{color:var(--ap-ink4)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes apSpin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div data-theme="{{ theme }}" style="position:relative; min-height:100vh; background:var(--ap-bg); color:var(--ap-ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:20px">
+  <div style="position:fixed; width:620px; height:620px; left:-160px; top:-180px; border-radius:9999px; background:var(--ap-orb1); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+  <div style="position:fixed; width:720px; height:720px; right:-200px; top:60px; border-radius:9999px; background:var(--ap-orb2); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+  <div style="position:fixed; width:640px; height:640px; left:28%; bottom:-260px; border-radius:9999px; background:var(--ap-orb3); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+
+  <div style="position:relative; z-index:1; width:min(1080px, 100%); display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; align-items:stretch">
+    <section style="position:relative; overflow:hidden; min-height:{{ heroMin }}; padding:32px; display:flex; flex-direction:column; justify-content:space-between; gap:40px; background:var(--ap-hero); border:1px solid var(--ap-bd); box-shadow:var(--ap-sh); border-radius:20px">
+      <div style="display:flex; align-items:center; gap:12px">
+        <img src="assets/anchorpoint-mark.png" alt="AnchorPoint" width="40" height="42" style="display:block; filter:drop-shadow(0 6px 14px rgba(161,98,7,0.3))">
+        <div style="line-height:1.15">
+          <div style="font-size:17px; font-weight:700; letter-spacing:-0.02em">AnchorPoint</div>
+          <div style="font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.16em; color:var(--ap-ink2); margin-top:3px">// JOURNAL</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:420px">
+        <h1 style="margin:0; font-size:clamp(32px, 4.2vw, 46px); font-weight:600; letter-spacing:-0.03em; line-height:1.08; text-wrap:balance">Stay grounded. Execute your edge.</h1>
+        <p style="margin:0; font-size:15px; line-height:1.6; color:var(--ap-ink2); text-wrap:pretty">Every trade, every account and every payout in one quiet place. Discipline first, PnL second.</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:9px; font-size:12px; color:var(--ap-ink2)">
+        <span style="width:7px; height:7px; border-radius:9999px; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,0.18)"></span>Encrypted sign-in · your journal stays yours
+      </div>
+    </section>
+
+    <section style="padding:32px; display:flex; flex-direction:column; gap:22px; background:var(--ap-glass); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border:1px solid var(--ap-bd); box-shadow:var(--ap-sh); border-radius:20px; animation:apIn .3s cubic-bezier(.2,.8,.2,1)">
+      <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:12px; background:var(--ap-chip)">
+          <button onClick="{{ toLogin }}" style="padding:10px; border-radius:9px; border:none; background:{{ tabs.loginBg }}; color:{{ tabs.loginColor }}; box-shadow:{{ tabs.loginSh }}; font-size:13.5px; font-weight:600; cursor:pointer">Log in</button>
+          <button onClick="{{ toSignup }}" style="padding:10px; border-radius:9px; border:none; background:{{ tabs.signupBg }}; color:{{ tabs.signupColor }}; box-shadow:{{ tabs.signupSh }}; font-size:13.5px; font-weight:600; cursor:pointer">Sign up</button>
+        </div>
+      </sc-if>
+      <div>
+        <h2 style="margin:0; font-size:26px; font-weight:600; letter-spacing:-0.025em">{{ copy.title }}</h2>
+        <p style="margin:8px 0 0; font-size:14px; line-height:1.55; color:var(--ap-ink2)">{{ copy.sub }}</p>
+      </div>
+
+      <sc-if value="{{ showOauth }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ onGoogle }}" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:12px 16px; border-radius:9999px; border:1px solid var(--ap-line2); background:var(--ap-field); color:var(--ap-ink); font-size:14px; font-weight:600; cursor:pointer; transition:background .2s" style-hover="background:var(--ap-act)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.23c1.9-1.75 2.99-4.33 2.99-7.33z" style="fill:#4285F4"></path><path d="M12 22c2.7 0 4.97-.9 6.62-2.43l-3.23-2.5c-.9.6-2.04.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22z" style="fill:#34A853"></path><path d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9z" style="fill:#FBBC05"></path><path d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.86-2.86A9.6 9.6 0 0 0 12 2 10 10 0 0 0 3.07 7.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98z" style="fill:#EA4335"></path></svg>
+          Continue with Google
+        </button>
+        <div style="display:flex; align-items:center; gap:12px; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; color:var(--ap-ink4)">
+          <span style="flex:1; height:1px; background:var(--ap-line2)"></span>or with email<span style="flex:1; height:1px; background:var(--ap-line2)"></span>
+        </div>
+      </sc-if>
+
+      <form onSubmit="{{ submit }}" style="display:flex; flex-direction:column; gap:14px; margin:0">
+        <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex; flex-direction:column; gap:7px"><span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; color:var(--ap-ink3)">Name</span><input value="{{ f.name }}" onChange="{{ h.name }}" autoComplete="name" placeholder="How the journal greets you" style="width:100%; background:var(--ap-field); border:1px solid {{ bd.name }}; border-radius:12px; padding:12px 14px; font-size:14.5px; color:var(--ap-ink); outline:none" style-focus="border-color:rgba(129,140,248,0.6); box-shadow:0 0 0 3px rgba(129,140,248,0.18)"></label>
+        </sc-if>
+        <sc-if value="{{ showEmail }}" hint-placeholder-val="{{ true }}">
+        <label style="display:flex; flex-direction:column; gap:7px"><span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; color:var(--ap-ink3)">Email</span><input type="email" value="{{ f.email }}" onChange="{{ h.email }}" autoComplete="email" placeholder="you@example.com" style="width:100%; background:var(--ap-field); border:1px solid {{ bd.email }}; border-radius:12px; padding:12px 14px; font-size:14.5px; color:var(--ap-ink); outline:none" style-focus="border-color:rgba(129,140,248,0.6); box-shadow:0 0 0 3px rgba(129,140,248,0.18)"></label>
+        </sc-if>
+        <sc-if value="{{ needsPw }}" hint-placeholder-val="{{ true }}">
+          <label style="display:flex; flex-direction:column; gap:7px">
+            <span style="display:flex; justify-content:space-between; align-items:center; gap:10px">
+              <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; color:var(--ap-ink3)">Password</span>
+              <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ toReset }}" style="border:none; background:none; padding:0; font-size:12px; font-weight:600; color:var(--ap-ink2); cursor:pointer; text-decoration:underline; text-underline-offset:3px">Forgot password?</button></sc-if>
+            </span>
+            <span style="position:relative; display:block">
+              <input type="{{ pwType }}" value="{{ f.password }}" onChange="{{ h.password }}" autoComplete="{{ pwAuto }}" placeholder="{{ pwPlaceholder }}" style="width:100%; background:var(--ap-field); border:1px solid {{ bd.password }}; border-radius:12px; padding:12px 64px 12px 14px; font-size:14.5px; color:var(--ap-ink); outline:none" style-focus="border-color:rgba(129,140,248,0.6); box-shadow:0 0 0 3px rgba(129,140,248,0.18)">
+              <button type="button" onClick="{{ togglePw }}" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); padding:6px 10px; border-radius:8px; border:none; background:var(--ap-chip); color:var(--ap-ink2); font-size:11.5px; font-weight:600; cursor:pointer">{{ pwToggle }}</button>
+            </span>
+          </label>
+        </sc-if>
+        <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px">
+              <sc-for list="{{ strength.bars }}" as="b" hint-placeholder-count="4">
+                <span style="height:4px; border-radius:9999px; background:{{ b.bg }}; transition:background .25s"></span>
+              </sc-for>
+            </div>
+            <span style="font-size:12px; color:var(--ap-ink3)">{{ strength.label }}</span>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:10px; font-size:13px; line-height:1.5; color:var(--ap-ink2); cursor:pointer">
+            <button type="button" onClick="{{ toggleTerms }}" style="width:18px; height:18px; flex-shrink:0; margin-top:1px; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; background:{{ terms.bg }}; border:1.5px solid {{ terms.bd }}"><svg viewBox="0 0 24 24" width="12" height="12" style="fill:none; stroke:{{ terms.ck }}; stroke-width:3; stroke-linecap:round; stroke-linejoin:round"><path d="M20 6 9 17l-5-5"></path></svg></button>
+            <span onClick="{{ toggleTerms }}">I agree to the <a href="#" style="text-decoration:underline; text-underline-offset:3px">Terms</a> and <a href="#" style="text-decoration:underline; text-underline-offset:3px">Privacy Policy</a>.</span>
+          </label>
+        </sc-if>
+        <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+          <label style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ap-ink2); cursor:pointer">
+            <button type="button" onClick="{{ toggleRemember }}" style="width:18px; height:18px; flex-shrink:0; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; background:{{ remember.bg }}; border:1.5px solid {{ remember.bd }}"><svg viewBox="0 0 24 24" width="12" height="12" style="fill:none; stroke:{{ remember.ck }}; stroke-width:3; stroke-linecap:round; stroke-linejoin:round"><path d="M20 6 9 17l-5-5"></path></svg></button>
+            <span onClick="{{ toggleRemember }}">Keep me signed in on this device</span>
+          </label>
+        </sc-if>
+
+        <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:10px 12px; border-radius:12px; background:var(--ap-neg-bg); color:var(--ap-neg); font-size:13px; font-weight:500">{{ error }}</div>
+        </sc-if>
+        <sc-if value="{{ hasNotice }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:10px 12px; border-radius:12px; background:var(--ap-pos-bg); color:var(--ap-pos); font-size:13px; font-weight:500">{{ notice }}</div>
+        </sc-if>
+
+        <button type="submit" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:4px; padding:13px 18px; border-radius:9999px; border:none; background:var(--ap-btn); color:var(--ap-btn-ink); font-size:14.5px; font-weight:600; cursor:pointer; opacity:{{ btnOpacity }}; box-shadow:var(--ap-btn-sh); transition:transform .18s ease" style-hover="transform:translateY(-1px)">
+          <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><span style="width:15px; height:15px; border-radius:9999px; border:2px solid currentColor; border-right-color:transparent; animation:apSpin .7s linear infinite"></span></sc-if>
+          {{ copy.cta }}
+        </button>
+      </form>
+
+      <p style="margin:0; font-size:13.5px; color:var(--ap-ink2); text-align:center">
+        {{ copy.switchText }}
+        <button type="button" onClick="{{ copy.switchGo }}" style="border:none; background:none; padding:0; font-size:13.5px; font-weight:700; color:var(--ap-ink); cursor:pointer; text-decoration:underline; text-underline-offset:3px">{{ copy.switchCta }}</button>
+      </p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+// Supabase hookup: replace the bodies in `auth` with
+//   supabase.auth.signInWithPassword({ email, password })
+//   supabase.auth.signUp({ email, password, options: { data: { name } } })
+//   supabase.auth.resetPasswordForEmail(email, { redirectTo })
+//   supabase.auth.signInWithOAuth({ provider: 'google' })
+// Each returns { error }; keep that shape and the UI needs no other change.
+const APP_URL = 'AnchorPoint Journal.dc.html';
+const LS_KEY = 'anchorpoint-v2';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+class Component extends DCLogic {
+  auth = {
+    signIn: async ({ email, password }) => {
+      const { error } = await window.apSb.auth.signInWithPassword({ email, password });
+      if (error) return { error: { message: /invalid login/i.test(error.message) ? 'Incorrect email or password.' : /not confirmed/i.test(error.message) ? 'Confirm your email first. Check your inbox for the link.' : error.message } };
+      return { error: null };
+    },
+    signUp: async ({ email, password, name }) => {
+      const { data, error } = await window.apSb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: this.appUrl() } });
+      if (error) return { error };
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return { error: { message: 'An account with this email already exists. Try logging in.' } };
+      return { error: null, needsConfirm: !data.session };
+    },
+    reset: async ({ email }) => {
+      const { error } = await window.apSb.auth.resetPasswordForEmail(email, { redirectTo: new URL('AnchorPoint Auth.dc.html#recovery', location.href).href });
+      return { error };
+    },
+    oauth: async provider => {
+      const { error } = await window.apSb.auth.signInWithOAuth({ provider, options: { redirectTo: this.appUrl() } });
+      return { error };
+    }
+  };
+  appUrl() { return new URL(APP_URL, location.href).href; }
+  state = { mode: (location.hash || '').replace('#', '') === 'signup' ? 'signup' : 'login', f: { name: '', email: '', password: '' }, showPw: false, terms: false, remember: true, loading: false, error: '', notice: '', touched: false, theme: this.readTheme(), w: window.innerWidth };
+
+  readTheme() { try { return (JSON.parse(localStorage.getItem(LS_KEY) || '{}').theme) === 'dusk' ? 'dusk' : 'dawn'; } catch (e) { return 'dawn'; } }
+  componentDidMount() {
+    const c = this.state.theme === 'dusk' ? '#0A0B18' : '#F5F7FB'; document.documentElement.style.background = c; document.body.style.background = c;
+    this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize);
+    if (!window.apSb) { this.setState({ error: 'Could not reach the sign-in service. Check your connection and reload.' }); return; }
+    // Already signed in -> straight to the journal. A password-recovery link lands here signed in, so ask for a new password instead.
+    this.sub = window.apSb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') this.setState({ mode: 'newpw', error: '', notice: '' });
+    }).data.subscription;
+    window.apSb.auth.getSession().then(({ data }) => {
+      if (data.session && this.state.mode !== 'newpw' && !/recovery/.test(location.hash + location.search)) location.href = APP_URL;
+    });
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); this.sub && this.sub.unsubscribe(); }
+  setMode = mode => { this.setState({ mode, error: '', notice: '', touched: false }); history.replaceState(null, '', mode === 'signup' ? '#signup' : location.pathname + location.search); };
+  set = p => this.setState(s => ({ f: { ...s.f, ...p }, error: '' }));
+  validate() {
+    const { mode, f, terms } = this.state;
+    if (mode === 'newpw') return f.password.length < 8 ? 'Use at least 8 characters for your password.' : '';
+    if (mode === 'signup' && !f.name.trim()) return 'Tell us your name.';
+    if (!EMAIL_RE.test(f.email.trim())) return 'Enter a valid email address.';
+    if (mode === 'reset') return '';
+    if (mode === 'signup' && f.password.length < 8) return 'Use at least 8 characters for your password.';
+    if (mode === 'login' && !f.password) return 'Enter your password.';
+    if (mode === 'signup' && !terms) return 'Please accept the Terms to continue.';
+    return '';
+  }
+  enterApp(name) {
+    try { const raw = localStorage.getItem(LS_KEY); if (raw && name) { const d = JSON.parse(raw); d.userName = name; localStorage.setItem(LS_KEY, JSON.stringify(d)); } } catch (e) {}
+    location.href = APP_URL;
+  }
+  submit = async e => {
+    e && e.preventDefault && e.preventDefault();
+    if (this.state.loading) return;
+    const err = this.validate(); if (err) return this.setState({ error: err, touched: true });
+    const { mode, f, remember } = this.state, email = f.email.trim();
+    this.setState({ loading: true, error: '', notice: '' });
+    let res;
+    try {
+      res = mode === 'login' ? await this.auth.signIn({ email, password: f.password }) : mode === 'signup' ? await this.auth.signUp({ email, password: f.password, name: f.name.trim() }) : mode === 'newpw' ? await window.apSb.auth.updateUser({ password: f.password }) : await this.auth.reset({ email });
+    } catch (e) { res = { error: { message: 'Network error. Check your connection and try again.' } }; }
+    if (res.error) return this.setState({ loading: false, error: res.error.message || 'Something went wrong. Try again.' });
+    if (mode === 'login') { try { remember ? localStorage.removeItem('ap-volatile') : localStorage.setItem('ap-volatile', '1'); sessionStorage.setItem('ap-alive', '1'); } catch (e) {} }
+    if (mode === 'signup' && res.needsConfirm) return this.setState({ loading: false, mode: 'login', notice: `We sent a confirmation link to ${email}. Open it, then log in.`, f: { ...f, password: '' } });
+    if (mode === 'reset') return this.setState({ loading: false, notice: `If an account exists for ${email}, a reset link is on its way.` });
+    this.enterApp(mode === 'signup' ? f.name.trim() : '');
+  };
+  onGoogle = async () => { this.setState({ loading: true, error: '' }); const r = await this.auth.oauth('google'); if (r.error) return this.setState({ loading: false, error: r.error.message }); this.enterApp(''); };
+
+  renderVals() {
+    const s = this.state, f = s.f, mode = s.mode, isSignup = mode === 'signup', isLogin = mode === 'login', isReset = mode === 'reset', isNewPw = mode === 'newpw';
+    const seg = on => on ? { bg: 'var(--ap-act)', color: 'var(--ap-ink)', sh: 'var(--ap-act-sh)' } : { bg: 'transparent', color: 'var(--ap-ink3)', sh: 'none' };
+    const box = on => on ? { bg: 'var(--ap-btn)', bd: 'var(--ap-btn)', ck: 'var(--ap-btn-ink)' } : { bg: 'transparent', bd: 'var(--ap-line2)', ck: 'transparent' };
+    const pw = f.password; let score = 0;
+    if (pw.length >= 8) score++; if (pw.length >= 12) score++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++; if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+    const sCol = ['var(--ap-neg)', 'var(--ap-neg)', '#F59E0B', 'var(--ap-pos)', 'var(--ap-pos)'][score];
+    const bad = (k, v) => s.touched && v ? 'var(--ap-neg)' : 'var(--ap-line2)';
+    const copy = isLogin ? { title: 'Welcome back', sub: 'Log in to your journal.', cta: s.loading ? 'Logging in…' : 'Log in', switchText: 'New to AnchorPoint?', switchCta: 'Create an account', switchGo: () => this.setMode('signup') }
+      : isSignup ? { title: 'Create your journal', sub: 'Free to start. Bring your accounts later, or none at all.', cta: s.loading ? 'Creating account…' : 'Create account', switchText: 'Already have an account?', switchCta: 'Log in', switchGo: () => this.setMode('login') }
+      : isNewPw ? { title: 'Choose a new password', sub: 'Pick something you have not used before.', cta: s.loading ? 'Saving…' : 'Save password', switchText: '', switchCta: 'Back to log in', switchGo: () => this.setMode('login') }
+      : { title: 'Reset your password', sub: 'We will email you a link to choose a new one.', cta: s.loading ? 'Sending…' : 'Send reset link', switchText: 'Remembered it?', switchCta: 'Back to log in', switchGo: () => this.setMode('login') };
+    return {
+      theme: s.theme, heroMin: s.w < 760 ? '260px' : '560px',
+      showTabs: !isReset && !isNewPw, showOauth: !isReset && !isNewPw, showEmail: !isNewPw, isSignup, isLogin, needsPw: !isReset,
+      tabs: { loginBg: seg(isLogin).bg, loginColor: seg(isLogin).color, loginSh: seg(isLogin).sh, signupBg: seg(isSignup).bg, signupColor: seg(isSignup).color, signupSh: seg(isSignup).sh },
+      toLogin: () => this.setMode('login'), toSignup: () => this.setMode('signup'), toReset: () => this.setMode('reset'),
+      copy, f, h: { name: e => this.set({ name: e.target.value }), email: e => this.set({ email: e.target.value }), password: e => this.set({ password: e.target.value }) },
+      bd: { name: bad('name', isSignup && !f.name.trim()), email: bad('email', !EMAIL_RE.test(f.email.trim())), password: bad('password', isSignup ? pw.length < 8 : !pw) },
+      pwType: s.showPw ? 'text' : 'password', pwToggle: s.showPw ? 'Hide' : 'Show', togglePw: () => this.setState({ showPw: !s.showPw }),
+      pwAuto: isSignup || isNewPw ?'new-password' : 'current-password', pwPlaceholder: isSignup ? 'At least 8 characters' : 'Your password',
+      strength: { bars: [0, 1, 2, 3].map(i => ({ bg: pw && i < Math.max(1, score) ? sCol : 'var(--ap-chip)' })), label: !pw ? 'Use 12+ characters with a mix of letters, numbers and symbols.' : ['Too short', 'Weak', 'Okay', 'Strong', 'Very strong'][score] },
+      terms: box(s.terms), toggleTerms: () => this.setState({ terms: !s.terms, error: '' }),
+      remember: box(s.remember), toggleRemember: () => this.setState({ remember: !s.remember }),
+      submit: this.submit, onGoogle: this.onGoogle, loading: s.loading, btnOpacity: s.loading ? 0.75 : 1,
+      hasError: !!s.error, error: s.error, hasNotice: !!s.notice, notice: s.notice
+    };
+  }
+}
+</script>
+</body>
+</html>
