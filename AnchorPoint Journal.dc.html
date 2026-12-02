@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./supabase-config.js"></script>
 <script src="./support.js"></script>
@@ -10,10 +10,11 @@
 <body>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--ap-bg:#F5F7FB;--ap-ink:#0F172A;--ap-ink2:#475569;--ap-ink3:#64748B;--ap-ink4:#94A3B8;--ap-glass:rgba(255,255,255,0.68);--ap-glass2:rgba(255,255,255,0.9);--ap-bd:rgba(255,255,255,0.88);--ap-sh:0 8px 32px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.9);--ap-sh2:0 24px 64px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,0.95);--ap-line:rgba(15,23,42,0.06);--ap-line2:rgba(15,23,42,0.10);--ap-field:rgba(255,255,255,0.8);--ap-hover:rgba(255,255,255,0.6);--ap-chip:rgba(15,23,42,0.05);--ap-btn:#0F172A;--ap-btn-ink:#FFFFFF;--ap-btn-sh:0 6px 20px rgba(15,23,42,0.16), inset 0 1px 0 rgba(255,255,255,0.14);--ap-act:rgba(255,255,255,0.92);--ap-act-sh:0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 #fff;--ap-pos:#059669;--ap-pos-bg:rgba(16,185,129,0.12);--ap-neg:#E11D48;--ap-neg-bg:rgba(244,63,94,0.10);--ap-tag:rgba(224,228,255,0.8);--ap-tag-ink:#4338CA;--ap-orb1:#FDE4D2;--ap-orb2:#E0E4FF;--ap-orb3:#D8F1FF;--ap-scrim:rgba(15,23,42,0.16);--ap-chart:#1E293B;--ap-fill1:rgba(165,168,245,0.42);--ap-fill2:rgba(253,228,210,0);--ap-warn-bg:rgba(253,228,210,0.85);--ap-warn:#9A3412}
 [data-theme="dusk"]{color-scheme:dark;--ap-bg:#0A0B18;--ap-ink:#ECEEF8;--ap-ink2:#A6ACC4;--ap-ink3:#8A90AA;--ap-ink4:#5E6480;--ap-glass:rgba(23,25,46,0.58);--ap-glass2:rgba(22,24,44,0.94);--ap-bd:rgba(255,255,255,0.08);--ap-sh:0 8px 32px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06);--ap-sh2:0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);--ap-line:rgba(255,255,255,0.07);--ap-line2:rgba(255,255,255,0.12);--ap-field:rgba(255,255,255,0.05);--ap-hover:rgba(255,255,255,0.05);--ap-chip:rgba(255,255,255,0.07);--ap-btn:#ECEEF8;--ap-btn-ink:#0A0B18;--ap-btn-sh:0 6px 24px rgba(0,0,0,0.4);--ap-act:rgba(255,255,255,0.09);--ap-act-sh:inset 0 1px 0 rgba(255,255,255,0.08);--ap-pos:#34D399;--ap-pos-bg:rgba(52,211,153,0.14);--ap-neg:#FB7185;--ap-neg-bg:rgba(251,113,133,0.14);--ap-tag:rgba(129,140,248,0.16);--ap-tag-ink:#C7CBFF;--ap-orb1:#6D4AA8;--ap-orb2:#2F3D99;--ap-orb3:#8A4B55;--ap-scrim:rgba(3,4,12,0.55);--ap-chart:#DADDFE;--ap-fill1:rgba(129,132,240,0.38);--ap-fill2:rgba(120,80,110,0);--ap-warn-bg:rgba(233,185,73,0.14);--ap-warn:#F5C86B}
@@ -33,15 +34,24 @@ input::placeholder{color:var(--ap-ink4)}
 @keyframes apSheet{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes apFade{from{opacity:0}to{opacity:1}}
 @keyframes apSpinB{to{transform:rotate(360deg)}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:899px){
+  /* Phones: blur/backdrop-filter and big blurred orbs are the main GPU cost, so drop them. */
+  *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .ap-orb{display:none!important}
+  input,select,textarea{font-size:16px!important}
+  nav[style*="position:fixed"]{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </helmet>
 <div data-theme="{{ theme }}" style="position:relative; min-height:100vh; background:var(--ap-bg); color:var(--ap-ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif; overflow-x:hidden; transition:background .4s ease">
   <sc-if value="{{ booting }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:var(--ap-bg); color:var(--ap-ink2); font-size:13.5px; gap:12px"><span style="width:16px; height:16px; border-radius:9999px; border:2px solid currentColor; border-right-color:transparent; animation:apSpinB .7s linear infinite"></span>Opening your journal…</div>
   </sc-if>
-  <div style="position:fixed; width:620px; height:620px; left:-160px; top:-180px; border-radius:9999px; background:var(--ap-orb1); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
-  <div style="position:fixed; width:720px; height:720px; right:-200px; top:60px; border-radius:9999px; background:var(--ap-orb2); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
-  <div style="position:fixed; width:640px; height:640px; left:28%; bottom:-260px; border-radius:9999px; background:var(--ap-orb3); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:620px; height:620px; left:-160px; top:-180px; border-radius:9999px; background:var(--ap-orb1); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:720px; height:720px; right:-200px; top:60px; border-radius:9999px; background:var(--ap-orb2); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:640px; height:640px; left:28%; bottom:-260px; border-radius:9999px; background:var(--ap-orb3); filter:blur(90px); opacity:{{ orbOpacity }}; pointer-events:none"></div>
 
   <div style="position:relative; z-index:1; display:flex; gap:20px; padding:16px; max-width:1480px; margin:0 auto; align-items:flex-start">
     <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
@@ -1304,7 +1314,7 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this._theme = this.state.data.theme; this.paintBody();
-    this.tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
+    this.tick = setInterval(() => this.setState({ now: Date.now() }), window.innerWidth < 900 ? 30000 : 1000); // phones: skip the per-second full re-render
     this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize);
     this.onKey = e => {
       if (e.key === 'Escape') { if (this.state.lightbox) this.setState({ lightbox: null }); else if (this.state.modal) this.closeModal(); else if (this.state.dayOpen) this.setState({ dayOpen: false }); else if (this.state.acctOpen) this.setState({ acctOpen: false }); else if (this.state.modal) this.closeModal(); }

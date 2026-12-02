@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./supabase-config.js"></script>
 <script src="./support.js"></script>
@@ -10,10 +10,11 @@
 <body>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--ap-bg:#F5F7FB;--ap-ink:#0F172A;--ap-ink2:#475569;--ap-ink3:#64748B;--ap-ink4:#94A3B8;--ap-glass:rgba(255,255,255,0.68);--ap-glass2:rgba(255,255,255,0.9);--ap-bd:rgba(255,255,255,0.88);--ap-sh:0 8px 32px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9);--ap-line:rgba(15,23,42,0.06);--ap-line2:rgba(15,23,42,0.10);--ap-field:rgba(255,255,255,0.8);--ap-hover:rgba(255,255,255,0.6);--ap-chip:rgba(15,23,42,0.05);--ap-btn:#0F172A;--ap-btn-ink:#FFFFFF;--ap-btn-sh:0 6px 20px rgba(15,23,42,0.16), inset 0 1px 0 rgba(255,255,255,0.14);--ap-act:rgba(255,255,255,0.92);--ap-act-sh:0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 #fff;--ap-pos:#059669;--ap-pos-bg:rgba(16,185,129,0.12);--ap-neg:#E11D48;--ap-neg-bg:rgba(244,63,94,0.10);--ap-tag:rgba(224,228,255,0.8);--ap-tag-ink:#4338CA;--ap-orb1:#FDE4D2;--ap-orb2:#E0E4FF;--ap-orb3:#D8F1FF;--ap-hero:radial-gradient(120% 120% at 0% 0%, #B9BCF7 0%, rgba(185,188,247,0) 55%), radial-gradient(120% 140% at 100% 100%, #FBCDB0 0%, rgba(251,205,176,0) 60%), linear-gradient(160deg, #D7D9FB, #F3DDEB 55%, #FDE4D2)}
 [data-theme="dusk"]{color-scheme:dark;--ap-bg:#0A0B18;--ap-ink:#ECEEF8;--ap-ink2:#A6ACC4;--ap-ink3:#8A90AA;--ap-ink4:#5E6480;--ap-glass:rgba(23,25,46,0.58);--ap-glass2:rgba(22,24,44,0.94);--ap-bd:rgba(255,255,255,0.08);--ap-sh:0 8px 32px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06);--ap-line:rgba(255,255,255,0.07);--ap-line2:rgba(255,255,255,0.12);--ap-field:rgba(255,255,255,0.05);--ap-hover:rgba(255,255,255,0.05);--ap-chip:rgba(255,255,255,0.07);--ap-btn:#ECEEF8;--ap-btn-ink:#0A0B18;--ap-btn-sh:0 6px 24px rgba(0,0,0,0.4);--ap-act:rgba(255,255,255,0.09);--ap-act-sh:inset 0 1px 0 rgba(255,255,255,0.08);--ap-pos:#34D399;--ap-pos-bg:rgba(52,211,153,0.14);--ap-neg:#FB7185;--ap-neg-bg:rgba(251,113,133,0.14);--ap-tag:rgba(129,140,248,0.16);--ap-tag-ink:#C7CBFF;--ap-orb1:#6D4AA8;--ap-orb2:#2F3D99;--ap-orb3:#8A4B55;--ap-hero:radial-gradient(120% 120% at 0% 0%, #5B4BB7 0%, rgba(91,75,183,0) 55%), radial-gradient(120% 140% at 100% 100%, #C27F6C 0%, rgba(194,127,108,0) 60%), linear-gradient(160deg, #1D1A44, #3A2D63 55%, #6A475C)}
@@ -26,12 +27,21 @@ button,input{font-family:inherit}
 input::placeholder{color:var(--ap-ink4)}
 @keyframes apIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes apSpin{to{transform:rotate(360deg)}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:899px){
+  /* Phones: blur/backdrop-filter and big blurred orbs are the main GPU cost, so drop them. */
+  *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .ap-orb{display:none!important}
+  input,select,textarea{font-size:16px!important}
+  nav[style*="position:fixed"]{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </helmet>
 <div data-theme="{{ theme }}" style="position:relative; min-height:100vh; background:var(--ap-bg); color:var(--ap-ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:20px">
-  <div style="position:fixed; width:620px; height:620px; left:-160px; top:-180px; border-radius:9999px; background:var(--ap-orb1); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
-  <div style="position:fixed; width:720px; height:720px; right:-200px; top:60px; border-radius:9999px; background:var(--ap-orb2); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
-  <div style="position:fixed; width:640px; height:640px; left:28%; bottom:-260px; border-radius:9999px; background:var(--ap-orb3); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:620px; height:620px; left:-160px; top:-180px; border-radius:9999px; background:var(--ap-orb1); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:720px; height:720px; right:-200px; top:60px; border-radius:9999px; background:var(--ap-orb2); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
+  <div class="ap-orb" style="position:fixed; width:640px; height:640px; left:28%; bottom:-260px; border-radius:9999px; background:var(--ap-orb3); filter:blur(90px); opacity:0.5; pointer-events:none"></div>
 
   <div style="position:relative; z-index:1; width:min(1080px, 100%); display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; align-items:stretch">
     <section style="position:relative; overflow:hidden; min-height:{{ heroMin }}; padding:32px; display:flex; flex-direction:column; justify-content:space-between; gap:40px; background:var(--ap-hero); border:1px solid var(--ap-bd); box-shadow:var(--ap-sh); border-radius:20px">
