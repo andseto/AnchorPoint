@@ -50,6 +50,12 @@ input::placeholder{color:var(--ap-ink4)}
 .nav-link[aria-current="page"]{background:var(--ap-act);box-shadow:var(--ap-act-sh);color:var(--ap-ink);font-weight:600}
 .nav-link svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
+.link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.steps{margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--ap-ink2)}
+.form{display:flex;flex-direction:column;gap:14px;margin:0;max-width:520px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--ap-ink2)}
+.check input{width:18px;height:18px;flex-shrink:0;margin:1px 0 0}
+
 .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-card{width:min(420px,100%);padding:28px;display:flex;flex-direction:column;gap:18px}
 .auth-card h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.025em}

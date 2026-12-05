@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { Button } from "@/components/Button";
 import { GlassCard } from "@/components/GlassCard";
@@ -10,7 +11,7 @@ export default async function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <GlassCard title="Connections">
-        <p>Bank and brokerage linking is not built yet.</p>
+        <p><Link className="link" href="/setup">Add or remove your Plaid and SnapTrade keys</Link></p>
       </GlassCard>
       <GlassCard title="Session">
         <form action={signOut}>

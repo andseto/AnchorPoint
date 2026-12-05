@@ -29,6 +29,10 @@ Data: Plaid (banks, cards) and SnapTrade Personal (Fidelity).
 - Ask before adding a new dependency or changing the database schema.
 - After each phase: run the build, fix type errors, and list what to test by hand.
 
+## User API keys
+- Each user supplies their own Plaid and SnapTrade keys at /setup. They are sealed with `lib/crypto.ts` and stored in `public.api_keys` (`supabase/api-keys.sql`) under own-row, aal2 policies.
+- Never send a saved secret back to the browser or log it.
+
 ## Existing site (Phase 0 audit)
 - Static HTML with no build step: `AnchorPoint Auth.dc.html`, `AnchorPoint Journal.dc.html`, `index.html` (redirect).
 - `support.js` is a generated runtime that loads React from unpkg and evaluates page logic with `new Function`. It is incompatible with a strict CSP; do not carry it into Next.js.

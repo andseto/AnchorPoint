@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { accessFor } from "@/lib/access";
+import { savedKeys } from "@/lib/keys";
 import { allowAttempt } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,7 +66,8 @@ export async function verifyCode(_: FormState, form: FormData): Promise<FormStat
   if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code." };
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return { error: "That code did not work. Try the current one." };
-  redirect("/");
+  const keys = await savedKeys();
+  redirect(keys?.length === 0 ? "/setup" : "/"); // new accounts go to key setup
 }
 
 export async function signOut() {
