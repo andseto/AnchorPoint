@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { accessFor, type Access } from "@/lib/access";
-import { cookieOptions } from "@/lib/supabase/options";
+import { accessFor } from "@/lib/access";
+import { cookieOptions, supabaseKey, supabaseUrl } from "@/lib/supabase/options";
 
 function contentSecurityPolicy(nonce: string) {
   const dev = process.env.NODE_ENV === "development";
@@ -32,25 +32,20 @@ export async function proxy(request: NextRequest) {
   };
   let response = next();
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  let access: Access = "denied";
-  if (url && key) {
-    const supabase = createServerClient(url, key, {
-      cookieOptions,
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (list, cacheHeaders) => {
-          for (const { name, value } of list) request.cookies.set(name, value);
-          response = next();
-          for (const { name, value, options } of list) response.cookies.set(name, value, options);
-          for (const [name, value] of Object.entries(cacheHeaders ?? {})) response.headers.set(name, value);
-        },
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookieOptions,
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list, cacheHeaders) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        response = next();
+        for (const { name, value, options } of list) response.cookies.set(name, value, options);
+        for (const [name, value] of Object.entries(cacheHeaders ?? {})) response.headers.set(name, value);
       },
-    });
-    const { data } = await supabase.auth.getClaims();
-    access = accessFor(data?.claims);
-  }
+    },
+  });
+  const { data } = await supabase.auth.getClaims();
+  const access = accessFor(data?.claims);
 
   const path = request.nextUrl.pathname;
   const isLogin = path === "/login" || path.startsWith("/login/");
