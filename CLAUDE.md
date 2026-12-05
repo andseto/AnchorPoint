@@ -38,3 +38,11 @@ Data: Plaid (banks, cards) and SnapTrade Personal (Fidelity).
 - Supabase is already in use (auth, and a `public.journals` table holding each user's journal as JSON, protected by RLS). Journal data must not be lost in the migration.
 - The Supabase publishable key is public. Any new table in the `public` schema needs RLS enabled (no anon or authenticated policies for server-only tables) or must live in a non-exposed schema.
 - The old site stays on `main` until the owner says otherwise.
+
+## The Next.js app (Phase 1)
+- `npm run dev`, `npm run build`, `npm run typecheck`, `npm run db:check`. Env names are in `.env.example`.
+- Auth is Supabase password plus TOTP. The one rule is `lib/access.ts`: allowed email, aal2, 7-day maximum session.
+- `proxy.ts` guards routes and sets the CSP. Every page, server action and API route must still call `requireUser()` (or check access itself).
+- The CSP has a per-request nonce: no inline `style` attributes, no third-party scripts. Plaid Link (Phase 2) will need explicit CSP entries.
+- Styles live in `app/theme.css` (tokens) and `app/globals.css`.
+- The old HTML files stay in the repo root; Next.js does not serve them.
