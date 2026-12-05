@@ -1,7 +1,8 @@
 # Personal Dashboard: rules for Claude
 
 ## What this is
-A private, single-user, read-only finance and hobbies dashboard.
+A public, multi-account, read-only finance and hobbies dashboard (changed by the owner from single-user; this overrides the master doc).
+Every user's data must be isolated. Never use the owner's Plaid or SnapTrade keys for other accounts.
 Next.js (App Router, TypeScript), Postgres, deployed on Vercel, installable as a PWA.
 Data: Plaid (banks, cards) and SnapTrade Personal (Fidelity).
 
@@ -41,7 +42,7 @@ Data: Plaid (banks, cards) and SnapTrade Personal (Fidelity).
 
 ## The Next.js app (Phase 1)
 - `npm run dev`, `npm run build`, `npm run typecheck`, `npm run db:check`. Env names are in `.env.example`.
-- Auth is Supabase password plus TOTP. The one rule is `lib/access.ts`: allowed email, aal2, 7-day maximum session.
+- Auth is Supabase password plus TOTP. The one rule is `lib/access.ts`: any signed-up account, aal2, 7-day maximum session.
 - `proxy.ts` guards routes and sets the CSP. Every page, server action and API route must still call `requireUser()` (or check access itself).
 - The CSP has a per-request nonce: no inline `style` attributes, no third-party scripts. Plaid Link (Phase 2) will need explicit CSP entries.
 - Styles live in `app/theme.css` (tokens) and `app/globals.css`.

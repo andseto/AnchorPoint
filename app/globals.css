@@ -54,6 +54,8 @@ input::placeholder{color:var(--ap-ink4)}
 .auth-card{width:min(420px,100%);padding:28px;display:flex;flex-direction:column;gap:18px}
 .auth-card h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.025em}
 .auth-card p{margin:0;font-size:14px;line-height:1.55;color:var(--ap-ink2)}
+.auth-card p a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.notice{padding:10px 12px;border-radius:12px;background:var(--ap-pos-bg);color:var(--ap-pos);font-size:13px;font-weight:500}
 .auth-card form{display:flex;flex-direction:column;gap:14px;margin:0}
 .error{padding:10px 12px;border-radius:12px;background:var(--ap-neg-bg);color:var(--ap-neg);font-size:13px;font-weight:500}
 .qr{align-self:center;width:200px;height:200px;padding:8px;background:#fff;border-radius:12px}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/auth";
 import { LoginForm } from "./LoginForm";
@@ -10,6 +11,9 @@ export default async function LoginPage() {
         <h1>Welcome back</h1>
         <p>Log in to your dashboard.</p>
         <LoginForm />
+        <p>
+          New here? <Link href="/login/signup">Create an account</Link>
+        </p>
       </div>
     </main>
   );
