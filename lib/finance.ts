@@ -6,9 +6,10 @@ import { createClient } from "./supabase/server";
 
 export type Bank = { itemId: string; name: string; error?: string; accounts: Row[] };
 export type Row = { id: string; name: string; detail: string; cents: number; debt: boolean; investment: boolean };
-export type Txn = { id: string; date: string; name: string; category: string; cents: number; pending: boolean };
+export type Txn = { id: string; date: string; name: string; category: string; cents: number; pending: boolean; manual?: boolean };
 export type Holding = { id: string; symbol: string; name: string; units: number; cents: number };
-export type Finance = { hasPlaid: boolean; hasSnaptrade: boolean; banks: Bank[]; brokerage: Row[]; holdings: Holding[]; txns: Txn[]; errors: string[] };
+export type Finance = { hasPlaid: boolean; hasSnaptrade: boolean; banks: Bank[]; brokerage: Row[]; holdings: Holding[]; txns: Txn[]; errors: string[]; partial: boolean };
+type Range = { start: string; end: string };
 
 type PlaidKeys = { clientId: string; secret: string; env: PlaidEnv };
 const cents = (n: unknown) => Math.round((Number(n) || 0) * 100);
@@ -47,28 +48,32 @@ async function snaptrade<T>(keys: { clientId: string; secret: string }, path: st
 type PlaidAccount = { account_id: string; name: string; mask: string | null; type: string; subtype: string | null; balances: { current: number | null } };
 type PlaidTxn = { transaction_id: string; date: string; name: string; merchant_name?: string | null; amount: number; pending: boolean; personal_finance_category?: { primary: string } | null };
 
-async function loadBanks(out: Finance) {
+async function loadBanks(out: Finance, range?: Range) {
   const found = await plaidKeys();
   if (!found) return;
   out.hasPlaid = true;
   const supabase = await createClient();
   const { data: items, error } = await supabase.from("plaid_items").select("item_id, institution_name, token_box");
   if (error) throw new Error("Bank storage is not set up. Run supabase/setup.sql.");
-  const end = new Date(), start = new Date(end.getTime() - 60 * 86400_000);
-  const day = (d: Date) => d.toISOString().slice(0, 10);
   out.banks = await Promise.all((items ?? []).map(async (item): Promise<Bank> => {
     const bank: Bank = { itemId: item.item_id, name: item.institution_name, accounts: [] };
     try {
       const access_token = open(item.token_box, `${found.userId}:item:${item.item_id}`);
       const { accounts } = await plaid<{ accounts: PlaidAccount[] }>(found.keys, "/accounts/get", { access_token });
       bank.accounts = accounts.map((a) => ({ id: a.account_id, name: a.name, detail: [a.subtype, a.mask && `••${a.mask.slice(-4)}`].filter(Boolean).join(" "), cents: cents(a.balances.current), debt: a.type === "credit" || a.type === "loan", investment: a.type === "investment" }));
+      if (!range) return bank;
       try {
-        const t = await plaid<{ transactions: PlaidTxn[] }>(found.keys, "/transactions/get", { access_token, start_date: day(start), end_date: day(end), options: { count: 250 } });
-        out.txns.push(...t.transactions.map((x) => ({ id: x.transaction_id, date: x.date, name: x.merchant_name || x.name, category: (x.personal_finance_category?.primary ?? "OTHER").replaceAll("_", " ").toLowerCase(), cents: cents(x.amount), pending: x.pending })));
+        const last = new Date(Date.parse(range.end) - 86400_000).toISOString().slice(0, 10);
+        for (let offset = 0; offset < 2000; offset += 500) {
+          const t = await plaid<{ transactions: PlaidTxn[]; total_transactions: number }>(found.keys, "/transactions/get", { access_token, start_date: range.start, end_date: last, options: { count: 500, offset } });
+          out.txns.push(...t.transactions.map((x) => ({ id: x.transaction_id, date: x.date, name: x.merchant_name || x.name, category: (x.personal_finance_category?.primary ?? "OTHER").replaceAll("_", " ").toLowerCase(), cents: cents(x.amount), pending: x.pending })));
+          if (offset + 500 >= t.total_transactions) break;
+        }
       } catch (e) {
         bank.error = (e as Error).message === "PRODUCT_NOT_READY" ? "Transactions are still loading. Refresh in a minute." : "Transactions are unavailable.";
       }
     } catch (e) {
+      out.partial = true;
       bank.error = (e as Error).message === "ITEM_LOGIN_REQUIRED" ? "This login expired. Remove the bank and connect it again." : "Could not load this bank.";
     }
     return bank;
@@ -96,9 +101,10 @@ async function loadBrokerage(out: Finance) {
   }
 }
 
-export async function loadFinance(): Promise<Finance> {
-  const out: Finance = { hasPlaid: false, hasSnaptrade: false, banks: [], brokerage: [], holdings: [], txns: [], errors: [] };
-  for (const r of await Promise.allSettled([loadBanks(out), loadBrokerage(out)])) {
+export async function loadFinance(range?: Range): Promise<Finance> {
+  const out: Finance = { hasPlaid: false, hasSnaptrade: false, banks: [], brokerage: [], holdings: [], txns: [], errors: [], partial: false };
+  for (const r of await Promise.allSettled([loadBanks(out, range), loadBrokerage(out)])) {
+    if (r.status === "rejected") out.partial = true;
     if (r.status === "rejected") out.errors.push(r.reason instanceof Error && r.reason.message.endsWith(".") ? r.reason.message : "Saved keys could not be read. Remove them in Setup and add them again.");
   }
   out.txns.sort((a, b) => b.date.localeCompare(a.date));
@@ -106,11 +112,13 @@ export async function loadFinance(): Promise<Finance> {
   return out;
 }
 
-export function netWorth(f: Finance) {
+export function netWorth(f: Finance, manual: { kind: string; cents: number }[] = []) {
   const rows = [...f.banks.flatMap((b) => b.accounts), ...f.brokerage];
-  const add = (list: Row[]) => list.reduce((a, r) => a + r.cents, 0);
-  const cash = add(rows.filter((r) => !r.debt && !r.investment));
-  const investments = add(rows.filter((r) => r.investment));
-  const debt = add(rows.filter((r) => r.debt));
-  return { cash, investments, debt, total: cash + investments - debt, count: rows.length };
+  const add = (list: { cents: number }[]) => list.reduce((a, r) => a + r.cents, 0);
+  const of = (kind: string) => add(manual.filter((m) => m.kind === kind));
+  const cash = add(rows.filter((r) => !r.debt && !r.investment)) + of("cash");
+  const investments = add(rows.filter((r) => r.investment)) + of("investment");
+  const assets = of("asset");
+  const debt = add(rows.filter((r) => r.debt)) + of("debt");
+  return { cash, investments, assets, debt, total: cash + investments + assets - debt, count: rows.length + manual.length };
 }

@@ -23,7 +23,7 @@ export default async function SetupPage() {
           <li>Create an account at <Out href="https://dashboard.plaid.com/signup">dashboard.plaid.com/signup</Out> and turn on two-factor authentication.</li>
           <li>In the Plaid dashboard, open <Out href="https://dashboard.plaid.com/developers/keys">Developers, then Keys</Out>.</li>
           <li>Copy your client ID and a secret. Start with the Sandbox secret to try it with fake data.</li>
-          <li>Save below, then open Money and choose Connect a bank. In Sandbox, log in with user_good and pass_good.</li>
+          <li>Save below, then open Accounts and choose Connect a bank. In Sandbox, log in with user_good and pass_good.</li>
         </ol>
         <KeyForm provider="plaid" name="Plaid" secretLabel="Secret" savedHint={hint("plaid")} />
       </GlassCard>
@@ -33,7 +33,7 @@ export default async function SetupPage() {
           <li>Turn on two-factor authentication.</li>
           <li>Create a key on the <Out href="https://dashboard.snaptrade.com/api-key">API Key page</Out>.</li>
           <li>Copy the client ID and consumer key. SnapTrade advises against giving these to other apps.</li>
-          <li>Connect Fidelity inside the SnapTrade dashboard. It then appears under Money.</li>
+          <li>Connect Fidelity inside the SnapTrade dashboard. It then appears under Accounts.</li>
         </ol>
         <KeyForm provider="snaptrade" name="SnapTrade" secretLabel="Consumer key" savedHint={hint("snaptrade")} />
       </GlassCard>

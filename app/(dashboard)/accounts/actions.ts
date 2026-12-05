@@ -13,7 +13,7 @@ export async function startLink(): Promise<{ token?: string; error?: string }> {
   try {
     const found = await plaidKeys();
     if (!found) return { error: "Add your Plaid keys in Setup first." };
-    const res = await plaid<{ link_token: string }>(found.keys, "/link/token/create", { user: { client_user_id: found.userId }, client_name: "AnchorPoint", products: ["transactions"], country_codes: ["US"], language: "en" });
+    const res = await plaid<{ link_token: string }>(found.keys, "/link/token/create", { user: { client_user_id: found.userId }, client_name: "AnchorPoint", products: ["transactions"], transactions: { days_requested: 730 }, country_codes: ["US"], language: "en" });
     return { token: res.link_token };
   } catch (e) {
     return { error: `Plaid could not start (${(e as Error).message}).` };
