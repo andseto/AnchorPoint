@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Donut, LineChart } from "@/components/Charts";
-import { GoalForm, Remove } from "@/components/Forms";
+import { Goals } from "@/components/Goals";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/auth";
@@ -72,23 +72,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </GlassCard>
       </div>
 
-      <header className="row between"><h2 className="section">Goals</h2></header>
-      <div className="cols">
-        {goals.map((g) => {
-          const have = current(g);
-          const pct = Math.max(0, Math.min(100, (have / g.target_cents) * 100));
-          return (
-            <GlassCard key={g.id}>
-              <div className="row between"><h2>{g.title}</h2><span className="pill">{Math.round(pct)}%</span></div>
-              <progress max={100} value={pct} />
-              <p>{money(have)} of {money(g.target_cents)}{g.target_date && ` · by ${shortDate(g.target_date)}`}</p>
-              <GoalForm goal={g} />
-              <Remove table="goals" id={g.id} />
-            </GlassCard>
-          );
-        })}
-        <GlassCard title={goals.length ? "Another goal" : "Set your first goal"}><GoalForm /></GlassCard>
-      </div>
+      <Goals goals={goals.map((g) => ({ ...g, have: current(g) }))} today={now} />
 
       {txns.length > 0 && (
         <GlassCard title="Latest activity">

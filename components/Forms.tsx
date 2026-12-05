@@ -1,5 +1,5 @@
-import { removeRow, saveEntry, saveGoal, saveManual } from "@/app/(dashboard)/actions";
-import type { Goal, Manual } from "@/lib/data";
+import { removeRow, saveEntry, saveManual } from "@/app/(dashboard)/actions";
+import type { Manual } from "@/lib/data";
 import { Button } from "./Button";
 import { Input } from "./Input";
 
@@ -14,32 +14,13 @@ function Select({ label, name, value, options }: { label: string; name: string; 
   );
 }
 
-export function Remove({ table, id }: { table: "goals" | "manual_accounts" | "entries"; id: string }) {
+export function Remove({ table, id }: { table: "manual_accounts" | "entries"; id: string }) {
   return (
     <form action={removeRow}>
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
       <button className="textbtn danger">Delete</button>
     </form>
-  );
-}
-
-export function GoalForm({ goal }: { goal?: Goal }) {
-  return (
-    <details className="drawer">
-      <summary>{goal ? "Edit" : "+ New goal"}</summary>
-      <form action={saveGoal} className="form">
-        <input type="hidden" name="id" value={goal?.id ?? ""} />
-        <div className="two">
-          <Input label="Goal" name="title" defaultValue={goal?.title} placeholder="Emergency fund" required />
-          <Input label="Target ($)" name="target" inputMode="decimal" defaultValue={dollars(goal?.target_cents)} required />
-          <Select label="Tracks" name="source" value={goal?.source} options={[["networth", "Net worth"], ["cash", "Cash"], ["investments", "Investments"], ["manual", "Amount I enter"]]} />
-          <Input label="Saved so far, if entered ($)" name="current" inputMode="decimal" defaultValue={dollars(goal?.current_cents)} />
-          <Input label="Target date (optional)" name="date" type="date" defaultValue={goal?.target_date ?? ""} />
-        </div>
-        <div className="row"><Button>Save goal</Button></div>
-      </form>
-    </details>
   );
 }
 

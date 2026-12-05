@@ -21,7 +21,11 @@ export async function saveGoal(f: FormData) {
   await requireUser();
   const target = toCents(f.get("target"));
   if (!text(f, "title") || !target || target <= 0) return;
-  await write("goals", text(f, "id"), { title: text(f, "title"), target_cents: target, source: pick(text(f, "source"), ["networth", "cash", "investments", "manual"]), current_cents: toCents(f.get("current")) ?? 0, target_date: date(text(f, "date")) });
+  // The photo is only written when it was changed, and only as a small JPEG made by the browser.
+  const image = String(f.get("image") ?? "");
+  if (image && !(image.startsWith("data:image/jpeg;base64,") && image.length < 2_000_000)) throw new Error("Unsupported image");
+  const photo = f.get("imageChanged") === "1" ? { image } : {};
+  await write("goals", text(f, "id"), { ...photo, title: text(f, "title"), target_cents: target, source: pick(text(f, "source"), ["networth", "cash", "investments", "manual"]), current_cents: toCents(f.get("current")) ?? 0, target_date: date(text(f, "date")) });
 }
 
 export async function saveManual(f: FormData) {

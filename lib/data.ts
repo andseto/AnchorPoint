@@ -4,7 +4,7 @@ import { shiftMonth, today } from "./format";
 import { loadFinance, netWorth, type Finance, type Txn } from "./finance";
 import { createClient } from "./supabase/server";
 
-export type Goal = { id: string; title: string; target_cents: number; source: "networth" | "cash" | "investments" | "manual"; current_cents: number; target_date: string | null };
+export type Goal = { id: string; title: string; target_cents: number; source: "networth" | "cash" | "investments" | "manual"; current_cents: number; target_date: string | null; image: string };
 export type Manual = { id: string; name: string; kind: "cash" | "investment" | "asset" | "debt"; cents: number };
 export type Snapshot = { date: string; cash: number; investments: number; assets: number; debt: number };
 
@@ -42,8 +42,12 @@ export async function loadHistory(): Promise<Snapshot[]> {
 
 export async function loadGoals(): Promise<Goal[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("goals").select("id, title, target_cents, source, current_cents, target_date").order("created_at");
-  return (data ?? []) as Goal[];
+  const columns = "id, title, target_cents, source, current_cents, target_date";
+  const full = await supabase.from("goals").select(`${columns}, image`).order("created_at");
+  if (!full.error) return full.data as Goal[];
+  // The photo column is added by supabase/goal-photos.sql; goals still show without it.
+  const basic = await supabase.from("goals").select(columns).order("created_at");
+  return (basic.data ?? []).map((g) => ({ ...g, image: "" })) as Goal[];
 }
 
 /** Money out, excluding transfers between the user's own accounts and card or loan payments. */
