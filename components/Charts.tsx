@@ -3,9 +3,17 @@
 import { useState } from "react";
 import { money, shortDate, signed, tone } from "@/lib/format";
 
-export function LineChart({ points }: { points: { date: string; cents: number }[] }) {
+/** With `headline`, the figure above the line is that amount until a point on the line is picked. */
+export function LineChart({ points, headline, period }: { points: { date: string; cents: number }[]; headline?: number; period?: string }) {
   const [at, setAt] = useState<number | null>(null);
-  if (points.length < 2) return <p className="empty">Your net worth is saved each day you open this page. The line appears after the second day.</p>;
+  if (points.length < 2) {
+    return (
+      <div className="figure">
+        {headline !== undefined && <div className="readout big"><strong>{money(headline)}</strong></div>}
+        <p className="empty">Your net worth is saved each day you open this page. The line appears after the second day.</p>
+      </div>
+    );
+  }
   const values = points.map((p) => p.cents);
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const first = Date.parse(points[0].date), width = Date.parse(points[points.length - 1].date) - first || 1;
@@ -20,10 +28,10 @@ export function LineChart({ points }: { points: { date: string; cents: number }[
   const diff = points[i].cents - points[0].cents;
   return (
     <figure className="figure" key={`${points[0].date}-${points.length}`}>
-      <figcaption className="readout">
-        <strong>{money(points[i].cents)}</strong>
-        <span className={`delta ${tone(diff)}`}>{signed(diff)}</span>
-        <small>{shortDate(points[i].date)}</small>
+      <figcaption className={`readout${headline === undefined ? "" : " big"}`}>
+        <strong>{money(at === null && headline !== undefined ? headline : points[i].cents)}</strong>
+        <span className={`delta ${tone(diff)}`}>{signed(diff)}{points[0].cents > 0 && ` · ${((diff / points[0].cents) * 100).toFixed(1)}%`}</span>
+        <small>{at === null && period ? period : shortDate(points[i].date)}</small>
       </figcaption>
       <div className="plot" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Net worth from ${money(values[0])} to ${money(values[values.length - 1])}`}>

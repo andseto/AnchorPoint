@@ -7,7 +7,7 @@ export function Spotlight() {
   useEffect(() => {
     if (!matchMedia("(hover: hover)").matches) return;
     const move = (e: PointerEvent) => {
-      const el = (e.target as Element).closest?.<HTMLElement>(".card, .hero");
+      const el = (e.target as Element).closest?.<HTMLElement>(".card");
       if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty("--mx", `${e.clientX - r.left}px`);
