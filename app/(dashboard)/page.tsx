@@ -7,6 +7,7 @@ import { Actions, Capsule, Gauge, SpendBars } from "@/components/Glass";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/auth";
+import { loadBills, loadBudgets, nextDue } from "@/lib/plan";
 import { isIncome, isSpend, loadGoals, loadHistory, loadMoney, recordSnapshot, type Goal } from "@/lib/data";
 import { money, shiftMonth, shortDate, signed, today, tone } from "@/lib/format";
 
@@ -20,7 +21,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const data = await loadMoney(month);
   const { finance, worth, txns, missing } = data;
   await recordSnapshot(finance, worth, missing);
-  const [history, goals] = await Promise.all([loadHistory(), loadGoals()]);
+  const [history, goals, budgets, bills] = await Promise.all([loadHistory(), loadGoals(), loadBudgets(), loadBills()]);
+  const watch = budgets.rows
+    .map((b) => ({ ...b, spent: data.txns.filter((t) => t.date.startsWith(month) && isSpend(t) && t.category.toLowerCase() === b.category).reduce((a, t) => a + t.cents, 0) }))
+    .sort((a, b) => b.spent / b.limit_cents - a.spent / a.limit_cents)
+    .slice(0, 4);
+  const upcoming = bills.rows.map((b) => ({ ...b, due: nextDue(b.day, now) })).sort((a, b) => a.due.inDays - b.due.inDays).slice(0, 4);
 
   const since = range === "all" ? "" : new Date(Date.parse(now) - Number(range) * 86400_000).toISOString().slice(0, 10);
   const points = history.filter((h) => h.date >= since).map((h) => ({ date: h.date, cents: h.cash + h.investments + h.assets - h.debt }));
@@ -43,7 +49,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <header className="head"><div><h1>Overview</h1><p>{new Date(`${now}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p></div></header>
-      {missing && <div className="error" role="alert">Run supabase/dashboard.sql in Supabase to turn on goals, history and manual entries.</div>}
+      {missing && <div className="error" role="alert">Some of your data could not be loaded. Check that the SQL files in supabase/ have been run.</div>}
       {finance.errors.map((e) => <div key={e} className="error" role="alert">{e}</div>)}
       {finance.banks.filter((b) => b.error).map((b) => <div key={b.itemId} className="error">{b.name}: {b.error}</div>)}
 
@@ -98,6 +104,19 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       <GlassCard title="Where it sits">
         <Donut parts={[{ name: "cash", cents: worth.cash }, { name: "investments", cents: worth.investments }, { name: "other assets", cents: worth.assets }]} />
       </GlassCard>
+
+      <div className="cols">
+        <section className="card">
+          <div className="row between"><h2>Budget watch</h2><Link className="corner" href="/budgets" aria-label="Open budgets">↗</Link></div>
+          {watch.length === 0 && <p className="empty">Set a budget to track it here.</p>}
+          {watch.map((b) => <div key={b.id} className="bar"><span className="cap">{b.category}</span><Capsule tone={b.spent > b.limit_cents ? "warn" : b.spent > b.limit_cents * 0.8 ? "gold" : ""} pct={(b.spent / b.limit_cents) * 100} left={money(b.spent)} right={`of ${money(b.limit_cents)}`} /></div>)}
+        </section>
+        <section className="card">
+          <div className="row between"><h2>Upcoming bills</h2><Link className="corner" href="/budgets" aria-label="Open bills">↗</Link></div>
+          {upcoming.length === 0 && <p className="empty">Add bills to see what is due next.</p>}
+          <ul className="list">{upcoming.map((b) => <li key={b.id}><div className="line hoverable"><span className="grow"><b>{b.name}</b><small>{shortDate(b.due.date)}</small></span><span className="pill">{b.due.inDays === 0 ? "Today" : `${b.due.inDays}d`}</span><span className="num">{money(b.cents)}</span></div></li>)}</ul>
+        </section>
+      </div>
 
       <div id="goals" className="stack">
         <Goals goals={goals.map((g) => ({ ...g, have: current(g) }))} today={now} />

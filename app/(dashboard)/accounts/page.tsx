@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { ManualForm, Remove } from "@/components/Forms";
+import { Capsule } from "@/components/Glass";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/auth";
@@ -13,7 +14,12 @@ import { ConnectBank } from "./ConnectBank";
 function Rows({ rows }: { rows: Row[] }) {
   return (
     <ul className="list">
-      {rows.map((r) => <li key={r.id}><div className="line"><span className="grow"><b>{r.name}</b><small className="cap">{r.detail}</small></span><span className={`num ${r.debt ? "down" : ""}`}>{money(r.cents)}</span></div></li>)}
+      {rows.map((r) => (
+        <li key={r.id} className="manual">
+          <div className="line"><span className="grow"><b>{r.name}</b><small className="cap">{r.detail}</small></span><span className={`num ${r.debt ? "down" : ""}`}>{money(r.cents)}</span></div>
+          {r.limit ? <div className="usage"><Capsule tone={r.cents / r.limit > 0.3 ? "warn" : ""} pct={(r.cents / r.limit) * 100} left={`${Math.round((r.cents / r.limit) * 100)}% of limit used`} right={`${money(r.limit)} limit`} /></div> : null}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -44,11 +50,6 @@ export default async function AccountsPage() {
           : f.brokerage.length ? <Rows rows={f.brokerage} />
           : <p>No accounts yet. Connect Fidelity in the <a className="link" href="https://dashboard.snaptrade.com/home" target="_blank" rel="noopener noreferrer">SnapTrade dashboard</a>, then refresh.</p>}
       </GlassCard>
-      {f.holdings.length > 0 && (
-        <GlassCard title="Holdings">
-          <ul className="list">{f.holdings.map((h) => <li key={h.id}><div className="line"><span className="grow"><b>{h.symbol}</b><small>{h.units} units{h.name && ` · ${h.name}`}</small></span><span className="num">{money(h.cents)}</span></div></li>)}</ul>
-        </GlassCard>
-      )}
       <GlassCard title="Added by hand">
         {manual.length === 0 && <p>Add anything that can&apos;t be connected: cash, a car, a prop firm payout account, a loan.</p>}
         <ul className="list">

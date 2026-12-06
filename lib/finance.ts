@@ -5,9 +5,9 @@ import { snaptradeSignature, type PlaidEnv } from "./providers";
 import { createClient } from "./supabase/server";
 
 export type Bank = { itemId: string; name: string; error?: string; accounts: Row[] };
-export type Row = { id: string; name: string; detail: string; cents: number; debt: boolean; investment: boolean };
+export type Row = { id: string; name: string; detail: string; cents: number; debt: boolean; investment: boolean; limit?: number };
 export type Txn = { id: string; date: string; name: string; category: string; cents: number; pending: boolean; manual?: boolean };
-export type Holding = { id: string; symbol: string; name: string; units: number; cents: number };
+export type Holding = { id: string; symbol: string; name: string; units: number; cents: number; cost: number | null; ownId?: string };
 export type Finance = { hasPlaid: boolean; hasSnaptrade: boolean; banks: Bank[]; brokerage: Row[]; holdings: Holding[]; txns: Txn[]; errors: string[]; partial: boolean };
 type Range = { start: string; end: string };
 
@@ -45,7 +45,7 @@ async function snaptrade<T>(keys: { clientId: string; secret: string }, path: st
   return (await res.json()) as T;
 }
 
-type PlaidAccount = { account_id: string; name: string; mask: string | null; type: string; subtype: string | null; balances: { current: number | null } };
+type PlaidAccount = { account_id: string; name: string; mask: string | null; type: string; subtype: string | null; balances: { current: number | null; limit?: number | null } };
 type PlaidTxn = { transaction_id: string; date: string; name: string; merchant_name?: string | null; amount: number; pending: boolean; personal_finance_category?: { primary: string } | null };
 
 async function loadBanks(out: Finance, range?: Range) {
@@ -60,7 +60,7 @@ async function loadBanks(out: Finance, range?: Range) {
     try {
       const access_token = open(item.token_box, `${found.userId}:item:${item.item_id}`);
       const { accounts } = await plaid<{ accounts: PlaidAccount[] }>(found.keys, "/accounts/get", { access_token });
-      bank.accounts = accounts.map((a) => ({ id: a.account_id, name: a.name, detail: [a.subtype, a.mask && `••${a.mask.slice(-4)}`].filter(Boolean).join(" "), cents: cents(a.balances.current), debt: a.type === "credit" || a.type === "loan", investment: a.type === "investment" }));
+      bank.accounts = accounts.map((a) => ({ id: a.account_id, name: a.name, detail: [a.subtype, a.mask && `••${a.mask.slice(-4)}`].filter(Boolean).join(" "), cents: cents(a.balances.current), debt: a.type === "credit" || a.type === "loan", investment: a.type === "investment", limit: a.type === "credit" && a.balances.limit ? cents(a.balances.limit) : undefined }));
       if (!range) return bank;
       try {
         const last = new Date(Date.parse(range.end) - 86400_000).toISOString().slice(0, 10);
@@ -81,7 +81,7 @@ async function loadBanks(out: Finance, range?: Range) {
 }
 
 type StAccount = { id: string; name?: string; display_name?: string; institution_name?: string; number?: string; masked_account_number?: string; balance?: { total?: { amount?: number | string } }; net_value?: { amount?: number | string } };
-type StPosition = { instrument?: { symbol?: string; raw_symbol?: string; description?: string }; units?: string; price?: string };
+type StPosition = { instrument?: { symbol?: string; raw_symbol?: string; description?: string }; units?: string; price?: string; cost_basis?: string };
 
 async function loadBrokerage(out: Finance) {
   const found = await unseal<{ clientId: string; secret: string }>("snaptrade");
@@ -94,7 +94,7 @@ async function loadBrokerage(out: Finance) {
     out.brokerage.push({ id: a.id, name: a.name ?? a.display_name ?? "Brokerage account", detail: [a.institution_name, number && `••${number.slice(-4)}`].filter(Boolean).join(" "), cents: cents(a.balance?.total?.amount ?? a.net_value?.amount), debt: false, investment: true });
     try {
       const p = await snaptrade<{ results?: StPosition[] }>(found.keys, `/accounts/${encodeURIComponent(a.id)}/positions/all`);
-      out.holdings.push(...(p.results ?? []).map((h, i) => ({ id: `${a.id}-${i}`, symbol: h.instrument?.symbol ?? h.instrument?.raw_symbol ?? "—", name: h.instrument?.description ?? "", units: Number(h.units) || 0, cents: cents((Number(h.units) || 0) * (Number(h.price) || 0)) })));
+      out.holdings.push(...(p.results ?? []).map((h, i) => ({ id: `${a.id}-${i}`, symbol: h.instrument?.symbol ?? h.instrument?.raw_symbol ?? "—", name: h.instrument?.description ?? "", units: Number(h.units) || 0, cents: cents((Number(h.units) || 0) * (Number(h.price) || 0)), cost: h.cost_basis ? cents((Number(h.units) || 0) * Number(h.cost_basis)) : null })));
     } catch {
       out.errors.push(`Holdings for ${a.name ?? "one account"} are unavailable.`);
     }

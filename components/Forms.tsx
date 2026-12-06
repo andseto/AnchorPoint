@@ -1,5 +1,6 @@
-import { removeRow, saveEntry, saveManual } from "@/app/(dashboard)/actions";
+import { removeRow, saveBill, saveBudget, saveEntry, saveHolding, saveManual } from "@/app/(dashboard)/actions";
 import type { Manual } from "@/lib/data";
+import type { Bill, Budget, OwnHolding } from "@/lib/plan";
 import { Button } from "./Button";
 import { Input } from "./Input";
 
@@ -14,7 +15,7 @@ function Select({ label, name, value, options }: { label: string; name: string; 
   );
 }
 
-export function Remove({ table, id }: { table: "manual_accounts" | "entries"; id: string }) {
+export function Remove({ table, id }: { table: "manual_accounts" | "entries" | "budgets" | "bills" | "holdings"; id: string }) {
   return (
     <form action={removeRow}>
       <input type="hidden" name="table" value={table} />
@@ -54,5 +55,59 @@ export function EntryForm({ date }: { date: string }) {
       <datalist id="cats">{["food and drink", "transportation", "entertainment", "general merchandise", "rent and utilities", "travel", "income"].map((c) => <option key={c} value={c} />)}</datalist>
       <div className="row"><Button>Add</Button></div>
     </form>
+  );
+}
+
+export const CATEGORIES = ["food and drink", "transportation", "entertainment", "general merchandise", "rent and utilities", "travel", "medical", "personal care", "general services", "other"];
+
+export function BudgetForm({ budget }: { budget?: Budget }) {
+  return (
+    <details className="drawer">
+      <summary>{budget ? "Edit limit" : "+ New budget"}</summary>
+      <form action={saveBudget} className="form">
+        <div className="two">
+          <Input label="Category" name="category" list="budget-cats" defaultValue={budget?.category} readOnly={Boolean(budget)} required />
+          <Input label="Monthly limit ($)" name="limit" inputMode="decimal" defaultValue={dollars(budget?.limit_cents)} required />
+        </div>
+        <datalist id="budget-cats">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
+        <div className="row"><Button>Save budget</Button></div>
+      </form>
+    </details>
+  );
+}
+
+export function BillForm({ bill }: { bill?: Bill }) {
+  return (
+    <details className="drawer">
+      <summary>{bill ? "Edit" : "+ Add bill or subscription"}</summary>
+      <form action={saveBill} className="form">
+        <input type="hidden" name="id" value={bill?.id ?? ""} />
+        <div className="two">
+          <Input label="Name" name="name" defaultValue={bill?.name} placeholder="Phone" required />
+          <Input label="Amount ($)" name="amount" inputMode="decimal" defaultValue={dollars(bill?.cents)} required />
+          <Input label="Day of month" name="day" type="number" min={1} max={31} defaultValue={bill?.day} required />
+        </div>
+        <div className="row"><Button>Save bill</Button></div>
+      </form>
+    </details>
+  );
+}
+
+export function HoldingForm({ holding }: { holding?: OwnHolding }) {
+  return (
+    <details className="drawer">
+      <summary>{holding ? "Edit" : "+ Add holding by hand"}</summary>
+      <form action={saveHolding} className="form">
+        <input type="hidden" name="id" value={holding?.id ?? ""} />
+        <div className="two">
+          <Input label="Symbol" name="symbol" defaultValue={holding?.symbol} placeholder="VOO" required />
+          <Input label="Name (optional)" name="name" defaultValue={holding?.name} />
+          <Input label="Units" name="units" inputMode="decimal" pattern="[0-9]*[.]?[0-9]+" defaultValue={holding ? Number(holding.units) : undefined} required />
+          <Input label="Price per unit ($)" name="price" inputMode="decimal" defaultValue={dollars(holding?.price_cents)} required />
+          <Input label="Average cost per unit ($)" name="cost" inputMode="decimal" defaultValue={holding?.cost_cents ? dollars(holding.cost_cents) : ""} />
+        </div>
+        <div className="row"><Button>Save holding</Button></div>
+      </form>
+    </details>
   );
 }

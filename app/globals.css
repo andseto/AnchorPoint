@@ -246,6 +246,23 @@ button.card.empty{min-height:210px;align-items:center;justify-content:center;bor
 .qr{align-self:center;width:210px;height:210px;padding:10px;border-radius:20px;background:#fff}
 .auth-card .secret{font-family:ui-monospace,monospace;font-size:12px;text-align:center;word-break:break-all}
 
+.flowbars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center}
+.flowbars b{display:block;margin-top:8px;font-size:13px}
+.flowbars small{white-space:nowrap}
+.pair{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:150px}
+.pair i{width:min(16px,42%);min-height:5px;border-radius:99px;transform-origin:bottom;animation:sprout .9s var(--ease) backwards;transition:filter .2s}
+.pair i:hover{filter:brightness(1.25)}
+i.in{background:linear-gradient(180deg,#8ff0c6,rgba(143,240,198,.35))}
+i.out{background:linear-gradient(180deg,#fff,rgba(255,255,255,.28))}
+.legend{justify-content:center;gap:20px;font-size:12.5px;font-weight:600;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%}
+.ticker{display:flex;align-items:center;justify-content:center;width:46px;height:42px;flex-shrink:0;border:1px solid var(--edge);border-radius:15px;background:rgba(255,255,255,.14);font-size:11.5px;font-weight:700}
+.usage{flex-basis:100%;padding-bottom:12px}
+.privacy{display:flex;align-items:center;gap:12px;margin-top:auto;padding:13px 14px;border:1px solid var(--line);border-radius:99px;background:none;font-weight:600;color:var(--soft)}
+.privacy:hover{background:rgba(255,255,255,.12)}
+.privacy svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.private :is(.panel strong,.stat-value,.big-number,.num,.delta,.amount,.readout strong,.ring b,.capsule span,.day b,.goal-body dd,.flowbars small,.gauge small,.card p){filter:blur(8px);user-select:none}
+
 .skeleton{border:1px solid var(--line);border-radius:30px;background:linear-gradient(100deg,rgba(255,255,255,.07) 30%,rgba(255,255,255,.25) 50%,rgba(255,255,255,.07) 70%);background-size:250% 100%;animation:shimmer 1.2s linear infinite}
 .skeleton.title{width:230px;height:48px;border-radius:18px}
 .skeleton.big{height:220px}
@@ -274,9 +291,13 @@ button.card.empty{min-height:210px;align-items:center;justify-content:center;bor
   .card,.hero,.auth-card{background:linear-gradient(150deg,rgba(96,104,145,.9),rgba(72,76,112,.9))}
   .ribbon{animation:none}
   .shell main{padding:18px 12px calc(108px + env(safe-area-inset-bottom))}
-  .nav{position:fixed;z-index:30;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:auto;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:30px;background:rgba(46,52,86,.95)}
+  .nav{position:fixed;z-index:30;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:auto;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;padding:5px;border-radius:28px;background:rgba(46,52,86,.95)}
   .brand{display:none}
-  .nav-link{flex-direction:column;gap:4px;padding:8px 0;border-radius:24px;font-size:11.5px}
+  .nav-link{flex-direction:column;gap:4px;padding:8px 0;border-radius:22px;font-size:10px;min-width:0}
+  .privacy{position:fixed;top:auto;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0;padding:11px;background:rgba(46,52,86,.95)}
+  .privacy span{display:none}
+  .flowbars{gap:3px}
+  .flowbars small{font-size:10px}
   .nav-link:hover{transform:none}
   .hero{grid-template-columns:minmax(0,1fr);padding:9px;border-radius:34px}
   .panel{padding:22px;border-radius:26px}

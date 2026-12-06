@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CashFlow } from "@/components/CashFlow";
+import { Export } from "@/components/Export";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/auth";
@@ -11,7 +13,12 @@ export default async function SpendingPage({ searchParams }: { searchParams: Pro
   const now = today();
   const asked = (await searchParams).month;
   const month = asked && /^20\d\d-(0[1-9]|1[0-2])$/.test(asked) ? asked : now.slice(0, 7);
-  const { finance, txns, missing } = await loadMoney(month);
+  const { finance, txns, missing } = await loadMoney(month, 5);
+  const flow = Array.from({ length: 6 }, (_, i) => {
+    const key = shiftMonth(month, i - 5);
+    const inMonth = txns.filter((t) => t.date.startsWith(key));
+    return { month: key, spent: inMonth.filter(isSpend).reduce((a, t) => a + t.cents, 0), income: inMonth.filter(isIncome).reduce((a, t) => a - t.cents, 0) };
+  });
   const mine = txns.filter((t) => t.date.startsWith(month));
   const days: Record<string, { spent: number; received: number }> = {};
   const categories = new Map<string, number>();
@@ -24,12 +31,19 @@ export default async function SpendingPage({ searchParams }: { searchParams: Pro
   const previous = txns.filter((t) => t.date.startsWith(shiftMonth(month, -1)) && isSpend(t)).reduce((a, t) => a + t.cents, 0);
   const elapsed = month === now.slice(0, 7) ? Number(now.slice(8)) : new Date(Date.parse(`${shiftMonth(month, 1)}-01`) - 86400_000).getUTCDate();
   const top = [...categories].sort((a, b) => b[1] - a[1]);
+  const places = new Map<string, { cents: number; times: number }>();
+  for (const t of mine.filter(isSpend)) {
+    const p = places.get(t.name) ?? { cents: 0, times: 0 };
+    places.set(t.name, { cents: p.cents + t.cents, times: p.times + 1 });
+  }
+  const merchants = [...places].sort((a, b) => b[1].cents - a[1].cents).slice(0, 5);
 
   return (
     <>
       <header className="head">
         <div><h1>Spending</h1><p>{monthName(month)}</p></div>
-        <div className="row">
+        <div className="row wrap">
+          <Export txns={mine} month={month} />
           <Link className="btn btn-quiet" href={`/spending?month=${shiftMonth(month, -1)}`}>‹ Previous</Link>
           <Link className="btn btn-quiet" href={`/spending?month=${shiftMonth(month, 1)}`}>Next ›</Link>
         </div>
@@ -43,7 +57,13 @@ export default async function SpendingPage({ searchParams }: { searchParams: Pro
         <StatTile label="Left over" value={signed(received - spent)} tone={tone(received - spent)} />
         <StatTile label="Per day" value={money(Math.round(spent / Math.max(1, elapsed)))} />
       </div>
+      <GlassCard title="Cash flow, last 6 months"><CashFlow months={flow} /></GlassCard>
       <SpendingView key={month} month={month} today={now} txns={mine} days={days} />
+      {merchants.length > 0 && (
+        <GlassCard title="Top places">
+          <ul className="list">{merchants.map(([name, p], i) => <li key={name}><div className="line hoverable"><span className="ticker">{i + 1}</span><span className="grow"><b>{name}</b><small>{p.times} {p.times === 1 ? "visit" : "visits"}</small></span><span className="num">{money(p.cents)}</span></div></li>)}</ul>
+        </GlassCard>
+      )}
       {top.length > 0 && (
         <GlassCard title="By category">
           {top.map(([name, c]) => <div key={name} className="bar"><div className="row between"><span className="cap">{name}</span><span className="num">{money(c)}</span></div><progress max={top[0][1]} value={c} /></div>)}

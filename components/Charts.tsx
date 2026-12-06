@@ -42,7 +42,7 @@ export function LineChart({ points }: { points: { date: string; cents: number }[
 
 const COLORS = ["#ffffff", "#8ff0c6", "#ffd36a", "#ffadc0", "#a9cdff"];
 
-export function Donut({ parts }: { parts: { name: string; cents: number }[] }) {
+export function Donut({ parts, label = "Total assets" }: { parts: { name: string; cents: number }[]; label?: string }) {
   const [over, setOver] = useState<number | null>(null);
   const shown = parts.filter((p) => p.cents > 0);
   const total = shown.reduce((a, p) => a + p.cents, 0);
@@ -60,7 +60,7 @@ export function Donut({ parts }: { parts: { name: string; cents: number }[] }) {
             return <circle key={p.name} className={over === i ? "on" : over === null ? "" : "off"} onPointerEnter={() => setOver(i)} onPointerLeave={() => setOver(null)} cx="21" cy="21" r="15.915" fill="none" stroke={COLORS[i % COLORS.length]} strokeWidth="5" strokeDasharray={`${Math.max(0, share - 0.8)} ${100 - Math.max(0, share - 0.8)}`} strokeDashoffset={offset} />;
           })}
         </svg>
-        <div><small className="cap">{focus?.name ?? "Total assets"}</small><b>{money(focus?.cents ?? total)}</b></div>
+        <div><small className="cap">{focus?.name ?? label}</small><b>{money(focus?.cents ?? total)}</b></div>
       </div>
       <ul>
         {shown.map((p, i) => (
