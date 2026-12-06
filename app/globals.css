@@ -221,13 +221,21 @@ progress::-moz-progress-bar{background:#fff}
 .day[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 22px rgba(255,255,255,.35)}
 
 .goals{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
-.goal-area .goals{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start}
+.goal-area .goals{flex:1;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));grid-auto-rows:1fr;align-items:stretch}
+/* The goals and the plan beside them end on the same line; spare height goes to the photo. */
+.goal-area .cover{flex:1 0 auto}
+.dash>.column:not(.goal-area)>.card{flex:1}
+/* Every card has the same lines, so none grows taller than its neighbours. */
+.goal-area .goal-body dl{grid-template-columns:minmax(0,1fr);gap:9px}
+.goal-area .goal-body dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.goal-area .goal-body :is(dt,dd){margin:0;white-space:nowrap}
+.goal-area .amount{flex-direction:column;gap:2px}
 .goal-area .cover{aspect-ratio:4/3}
 .goal-area .goal-body{gap:14px;padding:20px 16px 14px}
 .goal-area .goal-body h3{font-size:23px}
-.goal-area .amount strong{font-size:36px}
+.goal-area .amount strong{font-size:clamp(28px,2.2vw,36px)}
 .goal-area progress{height:13px}
-.goal-area .goal-body dd{font-size:15px}
+.goal-area .goal-body dd{font-size:13.5px}
 .card.goal{gap:0;padding:10px;border-radius:34px}
 .card.goal:hover{transform:translateY(-7px)}
 .cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;overflow:hidden;border-radius:26px;background:radial-gradient(120% 120% at 0% 0%,#9fb8ff,transparent 60%),radial-gradient(120% 140% at 100% 100%,#ffc2a8,transparent 62%),linear-gradient(160deg,#8f93d8,#c3a0c4)}
