@@ -40,7 +40,7 @@ export function LineChart({ points }: { points: { date: string; cents: number }[
   );
 }
 
-const COLORS = ["#6366f1", "#14b88a", "#f5a742", "#ec5f8a", "#3fb0ea"];
+const COLORS = ["#ffffff", "#8ff0c6", "#ffd36a", "#ffadc0", "#a9cdff"];
 
 export function Donut({ parts }: { parts: { name: string; cents: number }[] }) {
   const [over, setOver] = useState<number | null>(null);

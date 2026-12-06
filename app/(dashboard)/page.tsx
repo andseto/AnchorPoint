@@ -3,6 +3,7 @@ import { Activity } from "@/components/Activity";
 import { Donut, LineChart } from "@/components/Charts";
 import { CountUp } from "@/components/CountUp";
 import { Goals } from "@/components/Goals";
+import { Actions, Capsule, Gauge, SpendBars } from "@/components/Glass";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
 import { requireUser } from "@/lib/auth";
@@ -31,6 +32,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   // Compare with the same number of days of last month.
   const before = total(txns.filter((t) => t.date.startsWith(last) && t.date.slice(8) <= now.slice(8) && isSpend(t)));
 
+  const assets = worth.cash + worth.investments + worth.assets;
+  const lastFull = total(txns.filter((t) => t.date.startsWith(last) && isSpend(t)));
+  const dayNow = Number(now.slice(8));
+  const daily = Array.from({ length: new Date(Date.parse(`${shiftMonth(month, 1)}-01`) - 86400_000).getUTCDate() }, (_, i) => total(txns.filter((t) => t.date === `${month}-${String(i + 1).padStart(2, "0")}` && isSpend(t))));
+  const monthLabel = new Date(`${now}T12:00:00`).toLocaleDateString("en-US", { month: "short" });
+
   const current = (g: Goal) => (g.source === "networth" ? worth.total : g.source === "cash" ? worth.cash : g.source === "investments" ? worth.investments : g.current_cents);
 
   return (
@@ -41,14 +48,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {finance.banks.filter((b) => b.error).map((b) => <div key={b.itemId} className="error">{b.name}: {b.error}</div>)}
 
       <section className="hero">
-        <span className="label">Net worth</span>
-        <strong>{worth.count ? <CountUp cents={worth.total} /> : "$—"}</strong>
-        {worth.count ? (
-          <div className="row wrap">
-            {change === null ? <span className="delta">History starts today</span> : <span className={`delta ${tone(change)}`}>{change >= 0 ? "▲" : "▼"} {signed(change)}{points[0].cents > 0 && ` · ${((change / points[0].cents) * 100).toFixed(1)}%`}</span>}
-            {change !== null && <span>{range === "all" ? "since you started" : `over ${RANGES.find(([v]) => v === range)![1]}`}</span>}
-          </div>
-        ) : <Link href="/accounts">Add your first account →</Link>}
+        <div className="panel">
+          <div className="row between"><span className="label">Net worth</span><span className="label">{worth.count} {worth.count === 1 ? "account" : "accounts"}</span></div>
+          <strong>{worth.count ? <CountUp cents={worth.total} /> : "$—"}</strong>
+          {worth.count ? (
+            <div className="row wrap">
+              {change === null ? <span className="delta">History starts today</span> : <span className={`delta ${tone(change)}`}>{change >= 0 ? "▲" : "▼"} {signed(change)}{points[0].cents > 0 && ` · ${((change / points[0].cents) * 100).toFixed(1)}%`}</span>}
+              {change !== null && <span>{range === "all" ? "since you started" : `over ${RANGES.find(([v]) => v === range)![1]}`}</span>}
+            </div>
+          ) : <div className="row"><Link href="/accounts">Add your first account →</Link></div>}
+        </div>
+        <Actions />
       </section>
 
       <div className="tiles">
@@ -67,23 +77,31 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </GlassCard>
 
       <div className="cols">
-        <GlassCard title="Where it sits">
-          <Donut parts={[{ name: "cash", cents: worth.cash }, { name: "investments", cents: worth.investments }, { name: "other assets", cents: worth.assets }]} />
-        </GlassCard>
-        <GlassCard title="This month">
-          <div className="flow">
-            <div className="row between"><span>Spent</span><span className="num">{money(spent)}</span></div>
-            <progress className="down" max={Math.max(spent, earned, 1)} value={spent} aria-label="Spent" />
-            <div className="row between"><span>Received</span><span className="num up">{money(earned)}</span></div>
-            <progress className="up" max={Math.max(spent, earned, 1)} value={earned} aria-label="Received" />
+        <section className="card">
+          <div className="row between"><span className="label">Spent this month</span><Link className="corner" href="/spending" aria-label="Open the spending calendar">↗</Link></div>
+          <div className="big-number"><CountUp cents={spent} /></div>
+          <SpendBars days={daily} month={monthLabel} todayDay={dayNow} />
+          {lastFull > 0
+            ? <Capsule tone={spent > lastFull ? "warn" : ""} pct={(spent / lastFull) * 100} left={`${Math.round((spent / lastFull) * 100)}% of last month`} right={spent > lastFull ? `${money(spent - lastFull)} over` : `${money(lastFull - spent)} under`} />
+            : <Capsule pct={0} left="No spending last month" right="" />}
+          <p>{before ? `${money(Math.abs(spent - before))} ${spent > before ? "more" : "less"} than by this day last month.` : "Your daily spending appears here."}</p>
+        </section>
+        <div className="stack">
+          <div className="gauges">
+            <Gauge tone="mint" label="Savings rate" pct={earned ? Math.max(0, ((earned - spent) / earned) * 100) : 0} detail={earned ? `${signed(earned - spent)} left over` : "No income yet"} />
+            <Gauge tone="rose" label="Debt ratio" pct={assets ? (worth.debt / assets) * 100 : 0} detail={`${money(worth.debt)} owed`} />
           </div>
-          <div className="row between total"><span>Left over</span><span className={`delta ${tone(earned - spent)}`}>{signed(earned - spent)}</span></div>
-          <p>{before ? `${money(Math.abs(spent - before))} ${spent > before ? "more" : "less"} spent than by this day last month.` : "No spending last month to compare with."}</p>
-          <p><Link className="link arrow" href="/spending">Open the spending calendar <span>→</span></Link></p>
-        </GlassCard>
+          <Capsule tone="gold" pct={earned ? (spent / earned) * 100 : 0} left={`Spent ${money(spent)}`} right={`Received ${money(earned)}`} />
+        </div>
       </div>
 
-      <Goals goals={goals.map((g) => ({ ...g, have: current(g) }))} today={now} />
+      <GlassCard title="Where it sits">
+        <Donut parts={[{ name: "cash", cents: worth.cash }, { name: "investments", cents: worth.investments }, { name: "other assets", cents: worth.assets }]} />
+      </GlassCard>
+
+      <div id="goals" className="stack">
+        <Goals goals={goals.map((g) => ({ ...g, have: current(g) }))} today={now} />
+      </div>
 
       {txns.length > 0 && (
         <GlassCard title="Latest activity">

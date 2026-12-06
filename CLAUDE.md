@@ -5,6 +5,9 @@ Public, multi-account, read-only finance dashboard (net worth, spending calendar
 ## Commands
 `npm run dev`, `npm run build`, `npm run typecheck`. Database: run `supabase/setup.sql` then `supabase/dashboard.sql`. Env: `TOKEN_ENCRYPTION_KEY`.
 
+## Design
+Liquid glass over a coloured scene (`components/Scene.tsx`), white text, Urbanist. Styles are all in `app/globals.css`.
+
 ## Rules
 - Auth is Supabase password plus TOTP (`lib/access.ts`). Every page and server action calls `requireUser()`.
 - Row level security isolates users: own rows only, aal2. New tables need the same.
