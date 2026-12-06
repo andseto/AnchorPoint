@@ -4,13 +4,13 @@ import { useState } from "react";
 import { money, shortDate, signed, tone } from "@/lib/format";
 
 /** With `headline`, the figure above the line is that amount until a point on the line is picked. */
-export function LineChart({ points, headline, period }: { points: { date: string; cents: number }[]; headline?: number; period?: string }) {
+export function LineChart({ points, headline, period, empty }: { points: { date: string; cents: number }[]; headline?: number; period?: string; empty?: string }) {
   const [at, setAt] = useState<number | null>(null);
   if (points.length < 2) {
     return (
       <div className="figure">
         {headline !== undefined && <div className="readout big"><strong>{money(headline)}</strong></div>}
-        <p className="empty">Your net worth is saved each day you open this page. The line appears after the second day.</p>
+        <p className="empty">{empty ?? "Your net worth is saved each day you open this page. The line appears after the second day."}</p>
       </div>
     );
   }

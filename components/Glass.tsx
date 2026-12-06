@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { money } from "@/lib/format";
 
 /** A pill-shaped meter with its two figures written inside. */
@@ -37,25 +36,5 @@ export function Gauge({ pct, label, detail, tone }: { pct: number; label: string
       <b>{label}</b>
       <small>{detail}</small>
     </section>
-  );
-}
-
-const ACTIONS = [
-  { href: "/spending", label: "Add spend", d: "M12 4v16M16 8c-1-2-8-2.500-8 1s8 2.500 8 6-7 3-8 1" },
-  { href: "/accounts", label: "Add account", d: "M12 5v14M5 12h14" },
-  { href: "#goals", label: "Goals", d: "M5 21V4h11l-2 4 2 4H5" },
-  { href: "/setup", label: "Connect", d: "M7 17L17 7M9 7h8v8" },
-];
-
-export function Actions() {
-  return (
-    <nav className="actions" aria-label="Quick actions">
-      {ACTIONS.map((a) => (
-        <Link key={a.label} href={a.href}>
-          <span><svg viewBox="0 0 24 24" aria-hidden><path d={a.d} /></svg></span>
-          {a.label}
-        </Link>
-      ))}
-    </nav>
   );
 }

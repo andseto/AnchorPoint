@@ -117,7 +117,7 @@ export function Goals({ goals, today }: { goals: (Goal & { have: number })[]; to
   const [adding, setAdding] = useState(false);
   return (
     <>
-      <div className="row between">
+      <div className="titlebar">
         <h2 className="section">Goals</h2>
         {!adding && <Button variant="quiet" onClick={() => setAdding(true)}>+ New goal</Button>}
       </div>
