@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { seal } from "@/lib/crypto";
+import { loadMoney, recordSnapshot } from "@/lib/data";
+import { liveBalances, type SyncLine } from "@/lib/finance";
 import type { Provider } from "@/lib/keys";
 import { checkPlaid, checkSnaptrade, type Check } from "@/lib/providers";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -60,4 +62,26 @@ export async function removeKey(form: FormData) {
   const { error } = await supabase.from("api_keys").delete().eq("provider", provider);
   if (error) throw new Error("Could not remove the keys");
   revalidatePath("/", "layout");
+}
+
+export type SyncState = { error?: string; at?: string; lines?: SyncLine[] };
+
+/** Reads every connection again and saves today's totals. Read-only at both providers. */
+export async function resync(): Promise<SyncState> {
+  await requireUser();
+  if (!(await allowAttempt("sync", 3, 10 * 60 * 1000))) return { error: "You have refreshed a few times already. Try again in 10 minutes." };
+  try {
+    const lines = await liveBalances();
+    const { finance, worth, missing } = await loadMoney();
+    await recordSnapshot(finance, worth, missing);
+    if (finance.hasSnaptrade) {
+      const count = finance.brokerage.length;
+      lines.push(count ? { name: "SnapTrade", ok: true, text: `Read ${count} ${count === 1 ? "account" : "accounts"} and ${finance.holdings.filter((h) => !h.ownId).length} holdings.` } : { name: "SnapTrade", ok: false, text: "No brokerage accounts came back." });
+    }
+    for (const text of finance.errors) lines.push({ name: "Problem", ok: false, text });
+    revalidatePath("/", "layout");
+    return { at: new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }), lines };
+  } catch {
+    return { error: "The refresh did not finish. Try again." };
+  }
 }

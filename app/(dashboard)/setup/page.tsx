@@ -5,6 +5,9 @@ import { GlassCard } from "@/components/GlassCard";
 import { requireUser } from "@/lib/auth";
 import { savedKeys } from "@/lib/keys";
 import { KeyForm } from "./KeyForm";
+import { SyncPanel } from "./SyncPanel";
+
+export const maxDuration = 60; // a bank can take half a minute to return current balances
 
 function Out({ href, children }: { href: string; children: React.ReactNode }) {
   return <a className="link" href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -18,6 +21,9 @@ export default async function SetupPage() {
     <>
       <header className="head"><div><h1>Setup</h1><p>Add your own keys. You can do either one, or both.</p></div></header>
       {!keys && <div className="error" role="alert">Key storage is not set up on this site yet.</div>}
+      <GlassCard title="Refresh data">
+        <SyncPanel connected={Boolean(keys?.length)} />
+      </GlassCard>
       <GlassCard title="1. Banks and cards (Plaid)">
         <ol className="steps">
           <li>Create an account at <Out href="https://dashboard.plaid.com/signup">dashboard.plaid.com/signup</Out> and turn on two-factor authentication.</li>

@@ -24,13 +24,13 @@ async function unseal<T>(provider: "plaid" | "snaptrade"): Promise<{ keys: T; us
 
 export const plaidKeys = () => unseal<PlaidKeys>("plaid");
 
-export async function plaid<T>(keys: PlaidKeys, path: "/link/token/create" | "/item/public_token/exchange" | "/accounts/get" | "/transactions/get" | "/item/remove", body: object): Promise<T> {
+export async function plaid<T>(keys: PlaidKeys, path: "/link/token/create" | "/item/public_token/exchange" | "/accounts/get" | "/accounts/balance/get" | "/transactions/get" | "/item/remove", body: object, timeout = 15_000): Promise<T> {
   const res = await fetch(`https://${keys.env === "production" ? "production" : "sandbox"}.plaid.com${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ client_id: keys.clientId, secret: keys.secret, ...body }),
     cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(timeout),
   });
   const json = await res.json();
   // Only Plaid's error code is surfaced; request bodies hold secrets and are never logged.
@@ -99,6 +99,30 @@ async function loadBrokerage(out: Finance) {
       out.errors.push(`Holdings for ${a.name ?? "one account"} are unavailable.`);
     }
   }
+}
+
+export type SyncLine = { name: string; ok: boolean; text: string };
+
+/** Asks each connected bank for current balances instead of Plaid's saved copy. Plaid bills this per call in Production. */
+export async function liveBalances(): Promise<SyncLine[]> {
+  const found = await plaidKeys();
+  if (!found) return [];
+  const supabase = await createClient();
+  const { data: items, error } = await supabase.from("plaid_items").select("item_id, institution_name, token_box");
+  if (error) return [{ name: "Banks", ok: false, text: "Bank storage could not be read." }];
+  // Some Capital One and Apple Card logins require the oldest acceptable balance date. Other banks ignore it.
+  const oldest = new Date(Date.now() - 7 * 86400_000).toISOString().replace(/.d+Z$/, "Z");
+  return Promise.all((items ?? []).map(async (item): Promise<SyncLine> => {
+    try {
+      const access_token = open(item.token_box, `${found.userId}:item:${item.item_id}`);
+      const { accounts } = await plaid<{ accounts: PlaidAccount[] }>(found.keys, "/accounts/balance/get", { access_token, options: { min_last_updated_datetime: oldest } }, 40_000);
+      return { name: item.institution_name, ok: true, text: `Current balances received for ${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}.` };
+    } catch (e) {
+      const code = (e as Error).message;
+      const text = code === "ITEM_LOGIN_REQUIRED" ? "This login expired. Remove the bank on Accounts and connect it again." : /^[A-Z_]+$/.test(code) ? `Plaid could not refresh this bank (${code}).` : "The bank did not answer in time.";
+      return { name: item.institution_name, ok: false, text };
+    }
+  }));
 }
 
 export async function loadFinance(range?: Range): Promise<Finance> {
