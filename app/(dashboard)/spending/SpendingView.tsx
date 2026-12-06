@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Activity";
 import { EntryForm, Remove } from "@/components/Forms";
 import { GlassCard } from "@/components/GlassCard";
 import type { Txn } from "@/lib/finance";
@@ -49,7 +50,7 @@ export function SpendingView({ month, today, txns, days }: { month: string; toda
         <ul className="list">
           {list.map((t) => (
             <li key={t.id}>
-              <div className="line"><span className="grow"><b>{t.name}</b><small>{shortDate(t.date)} · <span className="cap">{t.category}</span>{t.pending && " · pending"}</small></span><span className={`num ${tone(-t.cents)}`}>{signed(-t.cents)}</span></div>
+              <div className="line hoverable"><Icon category={t.category} /><span className="grow"><b>{t.name}</b><small>{shortDate(t.date)} · <span className="cap">{t.category}</span>{t.pending && " · pending"}</small></span><span className={`num ${tone(-t.cents)}`}>{signed(-t.cents)}</span></div>
               {t.manual && <Remove table="entries" id={t.id} />}
             </li>
           ))}

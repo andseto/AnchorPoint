@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Activity } from "@/components/Activity";
 import { Donut, LineChart } from "@/components/Charts";
+import { CountUp } from "@/components/CountUp";
 import { Goals } from "@/components/Goals";
 import { GlassCard } from "@/components/GlassCard";
 import { StatTile } from "@/components/StatTile";
@@ -40,21 +42,26 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       <section className="hero">
         <span className="label">Net worth</span>
-        <strong>{worth.count ? money(worth.total) : "$—"}</strong>
-        {worth.count ? <span>{change === null ? "History starts today" : `${signed(change)} over this range`}</span> : <Link href="/accounts">Add your first account →</Link>}
+        <strong>{worth.count ? <CountUp cents={worth.total} /> : "$—"}</strong>
+        {worth.count ? (
+          <div className="row wrap">
+            {change === null ? <span className="delta">History starts today</span> : <span className={`delta ${tone(change)}`}>{change >= 0 ? "▲" : "▼"} {signed(change)}{points[0].cents > 0 && ` · ${((change / points[0].cents) * 100).toFixed(1)}%`}</span>}
+            {change !== null && <span>{range === "all" ? "since you started" : `over ${RANGES.find(([v]) => v === range)![1]}`}</span>}
+          </div>
+        ) : <Link href="/accounts">Add your first account →</Link>}
       </section>
 
       <div className="tiles">
-        <StatTile label="Cash" value={money(worth.cash)} />
-        <StatTile label="Investments" value={money(worth.investments)} />
-        <StatTile label="Other assets" value={money(worth.assets)} />
-        <StatTile label="Debt" value={money(worth.debt)} tone={worth.debt ? "down" : ""} />
+        <StatTile label="Cash" cents={worth.cash} icon="cash" />
+        <StatTile label="Investments" cents={worth.investments} icon="invest" />
+        <StatTile label="Other assets" cents={worth.assets} icon="asset" />
+        <StatTile label="Debt" cents={worth.debt} icon="debt" tone={worth.debt ? "down" : ""} />
       </div>
 
       <GlassCard>
         <div className="row between wrap">
           <h2>Net worth over time</h2>
-          <nav className="tabs">{RANGES.map(([v, label]) => <Link key={v} href={`/?range=${v}`} aria-current={range === v ? "true" : undefined}>{label}</Link>)}</nav>
+          <nav className="tabs">{RANGES.map(([v, label]) => <Link key={v} href={`/?range=${v}`} scroll={false} aria-current={range === v ? "true" : undefined}>{label}</Link>)}</nav>
         </div>
         <LineChart points={points} />
       </GlassCard>
@@ -64,11 +71,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <Donut parts={[{ name: "cash", cents: worth.cash }, { name: "investments", cents: worth.investments }, { name: "other assets", cents: worth.assets }]} />
         </GlassCard>
         <GlassCard title="This month">
-          <div className="row between"><span>Spent</span><span className="num">{money(spent)}</span></div>
-          <div className="row between"><span>Received</span><span className="num up">{money(earned)}</span></div>
-          <div className="row between"><span>Left over</span><span className={`num ${tone(earned - spent)}`}>{signed(earned - spent)}</span></div>
+          <div className="flow">
+            <div className="row between"><span>Spent</span><span className="num">{money(spent)}</span></div>
+            <progress className="down" max={Math.max(spent, earned, 1)} value={spent} aria-label="Spent" />
+            <div className="row between"><span>Received</span><span className="num up">{money(earned)}</span></div>
+            <progress className="up" max={Math.max(spent, earned, 1)} value={earned} aria-label="Received" />
+          </div>
+          <div className="row between total"><span>Left over</span><span className={`delta ${tone(earned - spent)}`}>{signed(earned - spent)}</span></div>
           <p>{before ? `${money(Math.abs(spent - before))} ${spent > before ? "more" : "less"} spent than by this day last month.` : "No spending last month to compare with."}</p>
-          <p><Link className="link" href="/spending">Open the spending calendar →</Link></p>
+          <p><Link className="link arrow" href="/spending">Open the spending calendar <span>→</span></Link></p>
         </GlassCard>
       </div>
 
@@ -76,7 +87,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       {txns.length > 0 && (
         <GlassCard title="Latest activity">
-          <ul className="list">{txns.slice(0, 8).map((t) => <li key={t.id}><div className="line"><span className="grow"><b>{t.name}</b><small>{shortDate(t.date)} · <span className="cap">{t.category}</span></small></span><span className={`num ${tone(-t.cents)}`}>{signed(-t.cents)}</span></div></li>)}</ul>
+          <Activity txns={txns.slice(0, 8)} />
         </GlassCard>
       )}
     </>
