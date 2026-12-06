@@ -8,6 +8,8 @@ import { Capsule, Gauge, SpendBars } from "@/components/Glass";
 import { GlassCard } from "@/components/GlassCard";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
+import { Attention, SafeToSpend } from "@/components/Insights";
+import { alerts, forecast, safeToSpend } from "@/lib/insights";
 import { requireUser } from "@/lib/auth";
 import { loadBills, loadBudgets, nextDue } from "@/lib/plan";
 import { isIncome, isSpend, loadGoals, loadHistory, loadMoney, recordSnapshot, type Goal } from "@/lib/data";
@@ -26,11 +28,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const { finance, worth, txns, missing } = data;
   await recordSnapshot(finance, worth, missing);
   const [history, goals, budgets, bills] = await Promise.all([loadHistory(), loadGoals(), loadBudgets(), loadBills()]);
-  const watch = budgets.rows
+  const used = budgets.rows
     .map((b) => ({ ...b, spent: data.txns.filter((t) => t.date.startsWith(month) && isSpend(t) && t.category.toLowerCase() === b.category).reduce((a, t) => a + t.cents, 0) }))
-    .sort((a, b) => b.spent / b.limit_cents - a.spent / a.limit_cents)
-    .slice(0, 4);
-  const upcoming = bills.rows.map((b) => ({ ...b, due: nextDue(b.day, now) })).sort((a, b) => a.due.inDays - b.due.inDays).slice(0, 4);
+    .sort((a, b) => b.spent / b.limit_cents - a.spent / a.limit_cents);
+  const watch = used.slice(0, 4);
+  const scheduled = bills.rows.map((b) => ({ ...b, due: nextDue(b.day, now) })).sort((a, b) => a.due.inDays - b.due.inDays);
+  const upcoming = scheduled.slice(0, 4);
 
   const daysAgo = (n: number) => new Date(Date.parse(now) - n * 86400_000).toISOString().slice(0, 10);
   const custom = range === "custom";
@@ -57,6 +60,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const split = [["Cash", worth.cash], ["Investments", worth.investments], ["Other assets", worth.assets], ["Debt", worth.debt]] as const;
 
   const current = (g: Goal) => (g.source === "networth" ? worth.total : g.source === "cash" ? worth.cash : g.source === "investments" ? worth.investments : g.current_cents);
+
+  const tracked = goals.map((g) => ({ ...g, have: current(g), forecast: forecast(g, current(g), history, now) }));
+  const spendable = safeToSpend(worth.cash, scheduled, tracked, now);
+  const flags = alerts({ today: now, bills: scheduled, budgets: used, cards: finance.banks.flatMap((b) => b.accounts), spending: txns.filter(isSpend) });
 
   return (
     <>
@@ -110,8 +117,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </section>
       </div>
 
+      <Attention items={flags} />
+      <SafeToSpend cash={worth.cash} figures={spendable} />
+
       <div id="goals" className="column goal-area">
-        <Goals goals={goals.map((g) => ({ ...g, have: current(g) }))} today={now} />
+        <Goals goals={tracked} today={now} />
       </div>
 
       <div className="column">

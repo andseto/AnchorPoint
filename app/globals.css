@@ -83,6 +83,16 @@ small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--
 .dates{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 .dates .field{flex:1;min-width:150px;max-width:220px}
 .dates input{color-scheme:dark}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-content:start;gap:10px;margin:0;padding:0;list-style:none}
+.alerts a{display:flex;align-items:center;gap:12px;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.08);transition:background .2s,transform .25s var(--ease)}
+.alerts a:hover{background:rgba(255,255,255,.17);transform:translateY(-2px)}
+.alerts a.urgent{border-color:rgba(255,173,192,.65);background:rgba(255,110,140,.17)}
+.alerts b{display:block;overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.sums{display:flex;flex-direction:column;gap:10px;margin:0;padding-top:16px;border-top:1px solid var(--line)}
+.sums>div{display:flex;justify-content:space-between;gap:12px}
+.sums dt{color:var(--soft)}
+.sums dd{margin:0}
+.status{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.14);font-size:11.5px}
 .titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
 .titlebar .section{margin:0 4px}
 
@@ -227,7 +237,7 @@ progress::-moz-progress-bar{background:#fff}
 .dash>.column:not(.goal-area)>.card{flex:1}
 /* Every card has the same lines, so none grows taller than its neighbours. */
 .goal-area .goal-body dl{grid-template-columns:minmax(0,1fr);gap:9px}
-.goal-area .goal-body dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.goal-area .goal-body dl>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px}
 .goal-area .goal-body :is(dt,dd){margin:0;white-space:nowrap}
 .goal-area .amount{flex-direction:column;gap:2px}
 .goal-area .cover{aspect-ratio:4/3}

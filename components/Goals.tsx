@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { removeRow, saveGoal } from "@/app/(dashboard)/actions";
 import type { Goal } from "@/lib/data";
+import { monthlyNeed, type Forecast } from "@/lib/insights";
 import { money, shortDate } from "@/lib/format";
 import { Button } from "./Button";
 import { Input } from "./Input";
@@ -73,12 +74,12 @@ function GoalForm({ goal, done }: { goal?: Goal; done: () => void }) {
   );
 }
 
-function GoalCard({ goal, have, today }: { goal: Goal; have: number; today: string }) {
+function GoalCard({ goal, have, today, forecast }: { goal: Goal; have: number; today: string; forecast: Forecast | null }) {
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const pct = Math.max(0, Math.min(100, (have / goal.target_cents) * 100));
   const left = Math.max(0, goal.target_cents - have);
-  const months = goal.target_date ? Math.max(1, Math.round((Date.parse(goal.target_date) - Date.parse(today)) / (30.44 * 86400_000))) : 0;
+  const monthly = monthlyNeed(goal.target_cents, have, goal.target_date, today);
 
   if (editing) {
     return (
@@ -106,14 +107,15 @@ function GoalCard({ goal, have, today }: { goal: Goal; have: number; today: stri
         <dl>
           <div><dt>{left ? "To go" : "Status"}</dt><dd>{left ? money(left) : "Reached"}</dd></div>
           <div><dt>Target date</dt><dd>{goal.target_date ? shortDate(goal.target_date) : "None"}</dd></div>
-          <div><dt>Per month</dt><dd>{left && months ? money(Math.ceil(left / months)) : "—"}</dd></div>
+          <div><dt>Per month</dt><dd>{monthly ? money(monthly) : "—"}</dd></div>
+          {forecast && <div><dt>At this pace</dt><dd>{forecast.text}{forecast.status && <span className={`status ${forecast.status === "On track" ? "up" : "down"}`}>{forecast.status}</span>}</dd></div>}
         </dl>
       </div>
     </article>
   );
 }
 
-export function Goals({ goals, today }: { goals: (Goal & { have: number })[]; today: string }) {
+export function Goals({ goals, today }: { goals: (Goal & { have: number; forecast: Forecast | null })[]; today: string }) {
   const [adding, setAdding] = useState(false);
   return (
     <>
@@ -123,7 +125,7 @@ export function Goals({ goals, today }: { goals: (Goal & { have: number })[]; to
       </div>
       <div className="goals">
         {adding && <article className="card"><GoalForm done={() => setAdding(false)} /></article>}
-        {goals.map((g) => <GoalCard key={g.id} goal={g} have={g.have} today={today} />)}
+        {goals.map((g) => <GoalCard key={g.id} goal={g} have={g.have} forecast={g.forecast} today={today} />)}
         {!adding && goals.length === 0 && <button className="card empty" onClick={() => setAdding(true)}>+ Set your first goal</button>}
       </div>
     </>
