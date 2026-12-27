@@ -176,7 +176,7 @@ export function GymBoard({ saved, savedEdits, serverToday, children }: { saved: 
             <Exercises key={plan.key} day={plan} week={picked.week} edits={dayEdits} draft={drafts[plan.key]}
               setDraft={(d) => setDrafts(d ? { ...drafts, [plan.key]: d } : Object.fromEntries(Object.entries(drafts).filter(([k]) => k !== plan.key)))}
               save={(next) => saveExercises(picked.day, next)} />
-            <p><b>Recovery:</b> massage chair, 15 min, and CryoLounge, 15 min, every day. {plan.name}&apos;s extra: {plan.extra[0].toLowerCase() + plan.extra.slice(1)}.</p>
+            <p><b>Recovery:</b> massage chair, 15 min, and CryoLounge, 15 min, every day. {plan.extraLine ?? `${plan.name}'s extra: ${plan.extra[0].toLowerCase() + plan.extra.slice(1)}.`}</p>
           </div>
         </section>
         {children}
