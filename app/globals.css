@@ -77,7 +77,23 @@ table{width:100%;margin-bottom:12px;border-collapse:collapse}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:14px;font-weight:600;color:var(--dim)}
 th:last-child,td:last-child{padding-right:0}
-.work td:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.work{table-layout:fixed}
+.work :is(th,td):nth-child(2){width:60px}
+.work :is(th,td):nth-child(3){width:112px}
+.work td{padding:5px 8px 5px 0}
+.work th{padding-right:8px}
+.work td:last-child,.work th:last-child{padding-right:0}
+/* The hidden copy of the text makes each box grow to fit it. */
+.edit{display:grid;grid-template-columns:minmax(0,1fr)}
+.edit::after{content:attr(data-text) " ";visibility:hidden;white-space:pre-wrap}
+.edit textarea,.edit::after{box-sizing:border-box;grid-area:1/1;width:100%;min-height:44px;margin:0;padding:9px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;line-height:1.45;overflow-wrap:anywhere}
+.edit textarea{background:var(--bg);color:inherit;resize:none;overflow:hidden}
+.edit textarea:hover{border-color:var(--steel)}
+.edit textarea:focus{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:0}
+.edit textarea[aria-invalid=true]{border-color:var(--bad)}
+.work td+td .edit textarea{font-weight:600}
+.work td+td .edit::after{font-weight:600}
+.reset{margin-bottom:16px}
 
 .plan details{border-bottom:1px solid var(--line)}
 .plan summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;font-size:26px;cursor:pointer;list-style:none}

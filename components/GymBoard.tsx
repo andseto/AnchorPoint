@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { setDay } from "@/app/actions";
-import { ALL_DAYS, DAYS, dateOf, gymDayFor, label, mark, monthName, percent, phaseFor, setsFor, statsOf, todayIn, went } from "@/lib/gym";
+import { resetExercises, saveExercise, setDay } from "@/app/actions";
+import { ALL_DAYS, DAYS, dateOf, editPlan, gymDayFor, label, mark, monthName, percent, phaseFor, setsFor, statsOf, todayIn, went, type Edits, type Field } from "@/lib/gym";
+import { EditableText } from "./EditableText";
 
 const MONTHS = Array.from({ length: 12 }, (_, m) => ALL_DAYS.filter((d) => Number(d.date.slice(5, 7)) === m + 1));
 
-export function GymBoard({ saved, serverToday, children }: { saved: string; serverToday: string; children: React.ReactNode }) {
+export function GymBoard({ saved, savedEdits, serverToday, children }: { saved: string; savedEdits: Edits; serverToday: string; children: React.ReactNode }) {
   const router = useRouter();
   const [log, setLog] = useState(saved);
+  const [edits, setEdits] = useState(savedEdits);
+  const [status, setStatus] = useState("");
   const [today, setToday] = useState(serverToday);
   const [picked, setPicked] = useState(() => gymDayFor(serverToday));
   const [error, setError] = useState("");
@@ -17,6 +20,7 @@ export function GymBoard({ saved, serverToday, children }: { saved: string; serv
   const shownFor = useRef(serverToday);
 
   useEffect(() => { if (!saving.current) setLog(saved); }, [saved]);
+  useEffect(() => { if (!saving.current) setEdits(savedEdits); }, [savedEdits]);
 
   // Follow this device's date, and pick up checks made on another device when the page is reopened.
   useEffect(() => {
@@ -53,8 +57,32 @@ export function GymBoard({ saved, serverToday, children }: { saved: string; serv
     }
   }
 
+  /** Runs a plan change and says how it went. */
+  async function change(run: () => Promise<{ ok: boolean; full?: boolean }>, apply: (e: Edits) => Edits) {
+    setError("");
+    setStatus("Saving…");
+    saving.current++;
+    let full = false;
+    try {
+      const result = await run();
+      full = Boolean(result.full);
+      if (!result.ok) throw new Error("not saved");
+      setEdits(apply);
+      setStatus("Saved");
+      return true;
+    } catch {
+      setStatus("");
+      setError(full ? "That's more text than the plan can hold. Shorten some exercise names and try again." : "Your exercise change wasn't saved. Check your signal and try again, or reload and log in.");
+      return false;
+    } finally {
+      saving.current--;
+    }
+  }
+
   const s = statsOf(log, today);
   const plan = DAYS[picked.day];
+  const dayEdits = edits[plan.key] ?? {};
+  const ownSets = Object.values(dayEdits).some((e) => e.sets);
   const pickedDone = went(log, picked.week, picked.day);
 
   return (
@@ -139,11 +167,26 @@ export function GymBoard({ saved, serverToday, children }: { saved: string; serv
                 <button key={d.key} type="button" aria-pressed={i === picked.day} aria-label={d.name} onClick={() => setPicked({ week: picked.week, day: i, date: dateOf(picked.week, i) })}>{d.name.slice(0, 3)}</button>
               ))}
             </div>
-            <p><b>{plan.focus}.</b> Week {picked.week + 1}: {phaseFor(picked.week)}</p>
+            <p><b>{plan.focus}.</b> Week {picked.week + 1}: {phaseFor(picked.week)}{ownSets && setsFor(picked.week, 3) === 2 ? " Sets you typed in stay as you set them." : ""}</p>
             <table className="work">
-              <thead><tr><th>Exercise</th><th>Sets × reps</th></tr></thead>
-              <tbody>{plan.exercises.map(([name, sets, reps]) => <tr key={name}><td>{name}</td><td>{setsFor(picked.week, sets)} × {reps}</td></tr>)}</tbody>
+              <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th></tr></thead>
+              <tbody>
+                {plan.exercises.map(([name, sets, reps], i) => {
+                  const cell = (field: Field, original: string, weekly = original) => (
+                    <td>
+                      <EditableText field={field} label={`${field === "name" ? "Exercise" : field === "sets" ? "Sets" : "Reps"} ${i + 1}, ${plan.name}`} original={original} fallback={weekly}
+                        edited={dayEdits[i]?.[field]}
+                        save={(text) => change(() => saveExercise(picked.day, i, field, text), (e) => editPlan(e, plan.key, i, field, text))} />
+                    </td>
+                  );
+                  return <tr key={plan.key + i}>{cell("name", name)}{cell("sets", String(sets), String(setsFor(picked.week, sets)))}{cell("reps", reps)}</tr>;
+                })}
+              </tbody>
             </table>
+            <p className="dim">Tap an exercise, its sets or its reps to change it. Changes save on their own and apply to every {plan.name}. Clear a box to get the original back. <span role="status">{status}</span></p>
+            {Object.keys(dayEdits).length > 0 && (
+              <button type="button" className="btn btn-quiet reset" onClick={() => { if (confirm(`Put ${plan.name}'s original exercises, sets and reps back?`)) change(() => resetExercises(picked.day), (e) => ({ ...e, [plan.key]: {} })); }}>Reset {plan.name}</button>
+            )}
             <p><b>Recovery:</b> massage chair, 15 min, and CryoLounge, 15 min, every day. {plan.name}&apos;s extra: {plan.extra[0].toLowerCase() + plan.extra.slice(1)}.</p>
             <p className="dim">Rest 2 minutes on the first two lifts and 60 to 90 seconds on the rest. If a machine is taken, use any machine that moves the same way.</p>
           </div>

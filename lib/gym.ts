@@ -35,6 +35,31 @@ export function phaseFor(week: number) {
   return "Full sets. Keep adding weight.";
 }
 
+// The user's own changes to the plan: only the fields they changed, by day and exercise position.
+export type Field = "name" | "sets" | "reps";
+export type Edits = Record<string, Record<string, Partial<Record<Field, string>>>>;
+export const FIELD_MAX: Record<Field, number> = { name: 60, sets: 6, reps: 24 };
+/** Edits travel in the session cookie, and a cookie that is too big would lock the user out. */
+export const EDITS_MAX_BYTES = 2000;
+
+export const tidy = (text: string, field: Field) => text.replace(/\s+/g, " ").trim().slice(0, FIELD_MAX[field]);
+
+/** Rebuilds saved edits from scratch, dropping anything that does not match the plan. */
+export function readEdits(value: unknown): Edits {
+  const edits: Edits = {};
+  const saved = (value ?? {}) as Edits;
+  for (const day of DAYS) day.exercises.forEach((_, i) => {
+    for (const field of ["name", "sets", "reps"] as const) {
+      const text = saved[day.key]?.[i]?.[field];
+      if (typeof text === "string" && tidy(text, field)) ((edits[day.key] ??= {})[i] ??= {})[field] = tidy(text, field);
+    }
+  });
+  return edits;
+}
+/** An empty text puts the original back. */
+export const editPlan = (edits: Edits, dayKey: string, index: number, field: Field, text: string) =>
+  readEdits({ ...edits, [dayKey]: { ...edits[dayKey], [index]: { ...edits[dayKey]?.[index], [field]: text } } });
+
 // Dates are plain YYYY-MM-DD strings worked out in UTC, so the server and every phone agree.
 const at = (week: number, day: number) => new Date(FIRST_MONDAY + (week * 7 + day) * DAY_MS);
 export const dateOf = (week: number, day: number) => at(week, day).toISOString().slice(0, 10);

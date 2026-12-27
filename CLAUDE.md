@@ -11,6 +11,6 @@ A lifting platform: plain wall, wood floor, one bumper plate colour per day. Bar
 ## Rules
 - Auth is Supabase password plus TOTP (`lib/access.ts`), remembered for 7 days. Every page and server action calls `requireUser()`.
 - The plan and all date logic live in `lib/gym.ts`.
-- Checks are a 52-character string in the user's Supabase metadata (`gym2027`), written only by `app/actions.ts`. Metadata travels in the session cookie, so keep it small.
+- Checks are a 52-character string in the user's Supabase metadata (`gym2027`), written only by `app/actions.ts`. The user's own exercise, set and rep changes are in `gymEdits`, by day and exercise position, holding only changed fields; reordering `DAYS` moves them onto other exercises. Metadata travels in the session cookie, so keep it small (`EDITS_MAX_BYTES`).
 - The finance and journal tables still exist in Supabase with their rows. This app does not use them; do not drop them without asking.
 - Phone first; check 390 px and desktop. Ask before adding dependencies.
