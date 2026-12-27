@@ -1,4 +1,4 @@
-// The single rule for who gets in: any account, with both factors. Used by proxy.ts, pages, server actions and (later) API routes.
+// The single rule for who gets in: any account, with both factors. Used by proxy.ts, pages and server actions.
 const MAX_SESSION_SECONDS = 7 * 24 * 60 * 60;
 
 export type Access = "denied" | "needs-mfa" | "ok";

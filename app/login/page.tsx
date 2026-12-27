@@ -9,7 +9,7 @@ export default async function LoginPage() {
     <main className="auth">
       <div className="auth-card">
         <h1>Welcome back</h1>
-        <p>Log in to your dashboard.</p>
+        <p>Log in to your gym plan.</p>
         <LoginForm />
         <p>
           New here? <Link href="/login/signup">Create an account</Link>
