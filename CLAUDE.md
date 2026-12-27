@@ -1,6 +1,6 @@
 # AnchorPoint
 
-A private gym organizer: a five-day workout plan with a check for every gym day of 2027. Next.js (App Router, TypeScript), Supabase, Vercel. It replaced a finance dashboard, which is in Git history up to commit 0fc640f.
+A private gym organizer: a wall of 260 checkboxes, one per gym day of 2027 (Monday to Friday), with attendance stats and the workout plan. Next.js (App Router, TypeScript), Supabase, Vercel. It replaced a finance dashboard, which is in Git history up to commit 0fc640f.
 
 ## Commands
 `npm run dev`, `npm run build`, `npm run typecheck`. No environment variables are required.

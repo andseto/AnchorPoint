@@ -37,17 +37,15 @@ export function phaseFor(week: number) {
 const at = (week: number, day: number) => new Date(FIRST_MONDAY + (week * 7 + day) * DAY_MS);
 export const dateOf = (week: number, day: number) => at(week, day).toISOString().slice(0, 10);
 export const label = (week: number, day: number) => at(week, day).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-export function weekLabel(week: number) {
-  const [a, b] = [at(week, 0), at(week, 4)];
-  return `${label(week, 0)}–${a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : label(week, 4)}`;
-}
 export const todayIn = (timeZone?: string) => new Date().toLocaleDateString("en-CA", { timeZone });
-export const weekOf = (date: string) => Math.min(WEEKS - 1, Math.max(0, Math.floor((Date.parse(date) - FIRST_MONDAY) / (7 * DAY_MS))));
-/** 0 to 4 for Monday to Friday; weekends show Monday. */
-export function dayOf(date: string) {
-  const d = new Date(date).getUTCDay();
-  return d >= 1 && d <= 5 ? d - 1 : 0;
-}
+
+/** Every gym day of the year in order: Monday, January 4 to Friday, December 31. */
+export const ALL_DAYS = Array.from({ length: WEEKS * 5 }, (_, i) => {
+  const [week, day] = [Math.floor(i / 5), i % 5];
+  return { week, day, date: dateOf(week, day) };
+});
+/** Today, or the next gym day when today is a weekend or before the start. */
+export const gymDayFor = (today: string) => ALL_DAYS.find((d) => d.date >= today) ?? ALL_DAYS[ALL_DAYS.length - 1];
 
 // The log is one character per week. Each holds five yes/no bits (Monday is the lowest), written in base 32.
 const EMPTY = "0".repeat(WEEKS);
@@ -59,15 +57,35 @@ export function mark(log: string, week: number, day: number, on: boolean) {
   return log.slice(0, week) + next.toString(32) + log.slice(week + 1);
 }
 
-/** Gym days in a row up to today. Today only counts once it is checked, and does not break the streak before that. */
-export function streakOf(log: string, today: string) {
-  let streak = 0;
-  for (let i = WEEKS * 5 - 1; i >= 0; i--) {
-    const [week, day] = [Math.floor(i / 5), i % 5];
-    const date = dateOf(week, day);
-    if (date > today) continue;
-    if (went(log, week, day)) streak++;
-    else if (date !== today) break;
+type Count = { went: number; of: number };
+
+/** Percentages count days that are due: every past gym day, plus today once it is checked. */
+export function statsOf(log: string, today: string) {
+  const count = (list: typeof ALL_DAYS): Count => ({ went: list.filter((d) => went(log, d.week, d.day)).length, of: list.length });
+  const due = ALL_DAYS.filter((d) => d.date < today || (d.date === today && went(log, d.week, d.day)));
+  let run = 0, best = 0;
+  for (const d of due) {
+    run = went(log, d.week, d.day) ? run + 1 : 0;
+    best = Math.max(best, run);
   }
-  return streak;
+  const now = gymDayFor(today);
+  const soFar = count(due);
+  return {
+    year: count(ALL_DAYS),
+    soFar,
+    missed: soFar.of - soFar.went,
+    streak: run,
+    best,
+    week: count(ALL_DAYS.filter((d) => d.week === now.week)),
+    month: count(ALL_DAYS.filter((d) => d.date.slice(0, 7) === now.date.slice(0, 7))),
+    monthName: monthName(now.date),
+    weekdays: DAYS.map((_, day) => count(due.filter((d) => d.day === day))),
+  };
+}
+export const monthName = (date: string) => new Date(date).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+/** One decimal below 10%, so the first check already moves the year. */
+export function percent({ went, of }: Count) {
+  if (!of) return "–";
+  const p = (went / of) * 100;
+  return `${p > 0 && p < 10 ? Number(p.toFixed(1)) : Math.floor(p)}%`;
 }
