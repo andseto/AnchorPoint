@@ -56,21 +56,6 @@ export function PlanDetails() {
             <li>Recovery perks vary by EōS gym, so ask the front desk what yours has.</li>
           </ul>
         </details>
-        <details>
-          <summary>First 12 weeks</summary>
-          <Table head={["Weeks", "Dates", "What to do"]} rows={[
-            ["1–2", "Jan 4–15", "2 sets of everything, stopping 3–4 reps before failure"],
-            ["3–6", "Jan 18–Feb 12", "Full sets, stopping 1–3 reps before failure"],
-            ["7", "Feb 15–19", "Easy week: 2 sets of everything, same weights"],
-            ["8–12", "Feb 22–Mar 26", "Full sets, keep adding weight"]]} />
-          <ul>
-            <li><b>When to add weight:</b> once you hit the top of the rep range on every set, go up by the smallest step next time.</li>
-            <li><b>Missed a day:</b> pick up with the next workout. Don&apos;t cram two into one visit.</li>
-            <li><b>Sharp or joint pain:</b> stop that exercise and swap it. Normal muscle soreness is fine.</li>
-            <li><b>Week 1:</b> book the complimentary personal training session to set up your machines, and do your first Evolt body scan.</li>
-            <li><b>Reorder:</b> C4 Sport by February 8, creatine by the end of March.</li>
-          </ul>
-        </details>
         <p className="dim">General training guidelines, not medical advice. Go by the label on your tub.</p>
       </div>
     </section>
