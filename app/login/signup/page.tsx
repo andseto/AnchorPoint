@@ -9,7 +9,7 @@ export default async function SignUpPage() {
     <main className="auth">
       <div className="auth-card">
         <h1>Create your account</h1>
-        <p>You will set up an authenticator app after your first login.</p>
+        <p>Pick a password you don&apos;t use anywhere else.</p>
         <SignUpForm />
         <p>
           Already have an account? <Link href="/login">Log in</Link>

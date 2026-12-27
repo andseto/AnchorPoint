@@ -125,8 +125,6 @@ th:last-child,td:last-child{padding-right:0}
 .auth-card p{color:var(--dim)}
 .auth-card form{display:flex;flex-direction:column;gap:14px;margin:0}
 .auth-card :is(.error,.notice){margin:0}
-.qr{align-self:center;width:210px;height:210px;padding:10px;background:#fff}
-.auth-card .secret{font:12px ui-monospace,monospace;text-align:center;word-break:break-all}
 
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (min-width:640px){.month h3{flex-direction:row;justify-content:space-between;align-items:baseline}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 28px}.boxes{gap:4px}.box span{font-size:16px}}

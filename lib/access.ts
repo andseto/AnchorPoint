@@ -1,11 +1,10 @@
-// The single rule for who gets in: any account, with both factors. Used by proxy.ts, pages and server actions.
+// The single rule for who gets in: any account, with its password. Used by proxy.ts, pages and server actions.
 const MAX_SESSION_SECONDS = 7 * 24 * 60 * 60;
 
-export type Access = "denied" | "needs-mfa" | "ok";
+export type Access = "denied" | "ok";
 
 type Claims = {
   sub?: string;
-  aal?: string;
   amr?: ({ method: string; timestamp: number } | string)[];
 };
 
@@ -15,5 +14,5 @@ export function accessFor(claims: Claims | undefined | null, now = Date.now() / 
   // Sessions expire a fixed time after the password was entered, however often the token refreshes.
   const signedInAt = claims.amr?.flatMap((m) => (typeof m === "object" && m.method === "password" ? [m.timestamp] : []))[0];
   if (!signedInAt || now - signedInAt > MAX_SESSION_SECONDS) return "denied";
-  return claims.aal === "aal2" ? "ok" : "needs-mfa";
+  return "ok";
 }

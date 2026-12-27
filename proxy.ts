@@ -50,8 +50,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isLogin = path === "/login" || path.startsWith("/login/");
   if (!isLogin && access !== "ok") {
-    const target = new URL(access === "needs-mfa" ? "/login/mfa" : "/login", request.url);
-    const redirect = NextResponse.redirect(target, 303);
+    const redirect = NextResponse.redirect(new URL("/login", request.url), 303);
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     redirect.headers.set("Content-Security-Policy", csp);
     return redirect;

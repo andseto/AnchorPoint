@@ -15,7 +15,5 @@ export const getAccess = cache(async (): Promise<Access> => {
 
 /** Call at the top of every protected page, server action and API route. */
 export async function requireUser(): Promise<void> {
-  const access = await getAccess();
-  if (access === "denied") redirect("/login");
-  if (access === "needs-mfa") redirect("/login/mfa");
+  if ((await getAccess()) !== "ok") redirect("/login");
 }
