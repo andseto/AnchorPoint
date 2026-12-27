@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { resetExercises, saveExercise, setDay } from "@/app/actions";
-import { ALL_DAYS, DAYS, dateOf, editPlan, gymDayFor, label, mark, monthName, percent, phaseFor, setsFor, statsOf, todayIn, went, type Edits, type Field } from "@/lib/gym";
-import { EditableText } from "./EditableText";
+import { saveDay, setDay } from "@/app/actions";
+import { ALL_DAYS, DAYS, dateOf, gymDayFor, label, mark, monthName, percent, phaseFor, rowsFor, setsFor, statsOf, todayIn, went, type DayEdits, type Edits } from "@/lib/gym";
+import { Exercises, type Draft } from "./Exercises";
 
 const MONTHS = Array.from({ length: 12 }, (_, m) => ALL_DAYS.filter((d) => Number(d.date.slice(5, 7)) === m + 1));
 
@@ -12,7 +12,7 @@ export function GymBoard({ saved, savedEdits, serverToday, children }: { saved: 
   const router = useRouter();
   const [log, setLog] = useState(saved);
   const [edits, setEdits] = useState(savedEdits);
-  const [status, setStatus] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({}); // unsaved changes, kept while looking at other days
   const [today, setToday] = useState(serverToday);
   const [picked, setPicked] = useState(() => gymDayFor(serverToday));
   const [error, setError] = useState("");
@@ -57,23 +57,18 @@ export function GymBoard({ saved, savedEdits, serverToday, children }: { saved: 
     }
   }
 
-  /** Runs a plan change and says how it went. */
-  async function change(run: () => Promise<{ ok: boolean; full?: boolean }>, apply: (e: Edits) => Edits) {
+  async function saveExercises(day: number, next: DayEdits) {
     setError("");
-    setStatus("Saving…");
     saving.current++;
     let full = false;
     try {
-      const result = await run();
+      const result = await saveDay(day, next);
       full = Boolean(result.full);
       if (!result.ok) throw new Error("not saved");
-      setEdits(apply);
-      setStatus("Saved");
-      return true;
+      setEdits((e) => ({ ...e, [DAYS[day].key]: next }));
+      setDrafts(({ [DAYS[day].key]: _, ...rest }) => rest);
     } catch {
-      setStatus("");
-      setError(full ? "That's more text than the plan can hold. Shorten some exercise names and try again." : "Your exercise change wasn't saved. Check your signal and try again, or reload and log in.");
-      return false;
+      setError(full ? "That's more text than the plan can hold. Shorten some exercise names and save again." : "Your changes weren't saved. Check your signal and save again, or reload and log in.");
     } finally {
       saving.current--;
     }
@@ -161,34 +156,27 @@ export function GymBoard({ saved, savedEdits, serverToday, children }: { saved: 
 
         <section className="band workout" id="workout">
           <div className="in">
-            <h2>{plan.name} workout</h2>
+            <div className="title">
+              <h2>{plan.name} workout</h2>
+              {!drafts[plan.key] && (
+                <button type="button" className="pencil" aria-label={`Edit ${plan.name} workout`} title="Edit" onClick={() => {
+                  const rows = rowsFor(plan, dayEdits, picked.week);
+                  setDrafts({ ...drafts, [plan.key]: { rows, start: rows, base: dayEdits } });
+                }}>
+                  <svg viewBox="0 0 24 24" aria-hidden><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20zM14 6.5l3 3" /></svg>
+                </button>
+              )}
+            </div>
             <div className="tabs">
               {DAYS.map((d, i) => (
                 <button key={d.key} type="button" aria-pressed={i === picked.day} aria-label={d.name} onClick={() => setPicked({ week: picked.week, day: i, date: dateOf(picked.week, i) })}>{d.name.slice(0, 3)}</button>
               ))}
             </div>
             <p><b>{plan.focus}.</b> Week {picked.week + 1}: {phaseFor(picked.week)}{ownSets && setsFor(picked.week, 3) === 2 ? " Sets you typed in stay as you set them." : ""}</p>
-            <table className="work">
-              <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th></tr></thead>
-              <tbody>
-                {plan.exercises.map(([name, sets, reps], i) => {
-                  const cell = (field: Field, original: string, weekly = original) => (
-                    <td>
-                      <EditableText field={field} label={`${field === "name" ? "Exercise" : field === "sets" ? "Sets" : "Reps"} ${i + 1}, ${plan.name}`} original={original} fallback={weekly}
-                        edited={dayEdits[i]?.[field]}
-                        save={(text) => change(() => saveExercise(picked.day, i, field, text), (e) => editPlan(e, plan.key, i, field, text))} />
-                    </td>
-                  );
-                  return <tr key={plan.key + i}>{cell("name", name)}{cell("sets", String(sets), String(setsFor(picked.week, sets)))}{cell("reps", reps)}</tr>;
-                })}
-              </tbody>
-            </table>
-            <p className="dim">Tap an exercise, its sets or its reps to change it. Changes save on their own and apply to every {plan.name}. Clear a box to get the original back. <span role="status">{status}</span></p>
-            {Object.keys(dayEdits).length > 0 && (
-              <button type="button" className="btn btn-quiet reset" onClick={() => { if (confirm(`Put ${plan.name}'s original exercises, sets and reps back?`)) change(() => resetExercises(picked.day), (e) => ({ ...e, [plan.key]: {} })); }}>Reset {plan.name}</button>
-            )}
+            <Exercises key={plan.key} day={plan} week={picked.week} edits={dayEdits} draft={drafts[plan.key]}
+              setDraft={(d) => setDrafts(d ? { ...drafts, [plan.key]: d } : Object.fromEntries(Object.entries(drafts).filter(([k]) => k !== plan.key)))}
+              save={(next) => saveExercises(picked.day, next)} />
             <p><b>Recovery:</b> massage chair, 15 min, and CryoLounge, 15 min, every day. {plan.name}&apos;s extra: {plan.extra[0].toLowerCase() + plan.extra.slice(1)}.</p>
-            <p className="dim">Rest 2 minutes on the first two lifts and 60 to 90 seconds on the rest. If a machine is taken, use any machine that moves the same way.</p>
           </div>
         </section>
         {children}
