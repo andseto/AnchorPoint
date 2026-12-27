@@ -9,7 +9,7 @@ export type GymDay = { key: string; name: string; focus: string; extra: string; 
 // Back/biceps and chest/triceps twice each, legs once with a short top-up on Monday, so every muscle is trained twice a week.
 // Chest is kept off Monday, the busiest day and most people's chest day.
 export const DAYS: GymDay[] = [
-  { key: "mon", name: "Monday", focus: "Back, biceps, leg top-up", extra: "Compression boots in The Tank, 20 min", exercises: [
+  { key: "mon", name: "Monday", focus: "Back, biceps, leg top-up", extra: "Hot tub, 15 min", exercises: [
     ["Lat pulldown", 3, "8–12"], ["Seated cable row", 3, "8–12"], ["Leg press", 3, "8–12"], ["Lying leg curl", 3, "8–12"],
     ["Standing calf raise", 2, "10–15"], ["Dumbbell curl", 3, "10–12"], ["Hammer curl", 2, "10–12"]] },
   { key: "tue", name: "Tuesday", focus: "Chest, triceps, shoulders", extra: "Sauna, 10–15 min", exercises: [
