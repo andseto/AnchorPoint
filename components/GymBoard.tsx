@@ -144,8 +144,8 @@ export function GymBoard({ saved, serverToday, children }: { saved: string; serv
               <thead><tr><th>Exercise</th><th>Sets × reps</th></tr></thead>
               <tbody>{plan.exercises.map(([name, sets, reps]) => <tr key={name}><td>{name}</td><td>{setsFor(picked.week, sets)} × {reps}</td></tr>)}</tbody>
             </table>
-            <p><b>Recovery:</b> {plan.recovery[0]}, then {plan.recovery[1][0].toLowerCase() + plan.recovery[1].slice(1)}.</p>
-            <p className="dim">Rest 90 seconds on the first two lifts and 60 seconds on the rest. If a machine is taken, use any machine that moves the same way.</p>
+            <p><b>Recovery:</b> massage chair, 15 min, and CryoLounge, 15 min, every day. {plan.name}&apos;s extra: {plan.extra[0].toLowerCase() + plan.extra.slice(1)}.</p>
+            <p className="dim">Rest 2 minutes on the first two lifts and 60 to 90 seconds on the rest. If a machine is taken, use any machine that moves the same way.</p>
           </div>
         </section>
         {children}

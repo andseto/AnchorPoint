@@ -26,23 +26,29 @@ export function PlanDetails() {
           </ul>
         </details>
         <details>
-          <summary>The 2-hour visit</summary>
-          <Table head={["Clock", "What", "Minutes"]} rows={[
-            ["20–30 min before", "Pre-workout and creatine drink", "–"],
-            ["0:00", "Easy bike or treadmill, then one light set of the first lift", "5"],
-            ["0:05", "Lifting", "45"],
-            ["0:50", "Incline walk or bike, easy enough to talk", "10"],
-            ["1:00", "Recovery", "30–45"],
-            ["1:45", "Shower and leave", "10–15"]]} />
+          <summary>Your 2 to 3 hours</summary>
+          <Table head={["In this order (min)", "2 hr", "2.5 hr", "3 hr"]} rows={[
+            ["Warm-up", "10", "10", "10"],
+            ["Lifting", "55", "60", "70"],
+            ["Easy cardio", "10", "15", "25"],
+            ["Massage chair", "15", "15", "15"],
+            ["CryoLounge", "15", "15", "15"],
+            ["The day's extra", "–", "20", "30"],
+            ["Shower and leave", "15", "15", "15"]]} />
           <ul>
-            <li><b>Short on time:</b> skip the cardio and pick one recovery station. You&apos;re out in about 1.5 hours.</li>
-            <li><b>Running long:</b> stop lifting at 75 minutes, even with sets left.</li>
+            <li>Finish your pre-workout drink 20–30 minutes before you start.</li>
+            <li><b>Chairs before water:</b> you sit in both chairs dressed, so do them before the hot tub, sauna or plunge.</li>
+            <li><b>Chair taken?</b> Swap the order. Do the day&apos;s extra or your cardio first.</li>
+            <li><b>Only have 90 minutes?</b> Skip the cardio and pick one chair.</li>
+            <li>Stop lifting at 75 minutes, even with sets left. Put extra time into cardio, stretching or recovery.</li>
           </ul>
         </details>
         <details>
           <summary>Recovery</summary>
-          <Table head={["Day", "First", "Then"]} rows={DAYS.map((d) => [d.name, ...d.recovery])} />
+          <p><b>Every day:</b> massage chair, 15 min, and CryoLounge, 15 min. Then the day&apos;s extra if you have time:</p>
+          <Table head={["Day", "The day's extra"]} rows={DAYS.map((d) => [d.name, d.extra])} />
           <ul>
+            <li><b>CryoLounge:</b> use heat on the muscles you just trained, and cold on sore spots if it feels good.</li>
             <li><b>Cold plunge once a week:</b> plunging within about 15 minutes of lifting may slightly reduce muscle growth. If size is your main goal, move Friday&apos;s plunge to Saturday.</li>
             <li>Drink a bottle of water before any heat, and get out right away if you feel dizzy, sick or your heart is pounding.</li>
             <li>Ease into the cold plunge, don&apos;t dunk your head, and don&apos;t do it alone.</li>

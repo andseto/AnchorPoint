@@ -4,24 +4,25 @@ const FIRST_MONDAY = Date.UTC(2027, 0, 4);
 const DAY_MS = 86_400_000;
 
 type Exercise = [name: string, sets: number, reps: string];
-export type GymDay = { key: string; name: string; focus: string; recovery: [string, string]; exercises: Exercise[] };
+export type GymDay = { key: string; name: string; focus: string; extra: string; exercises: Exercise[] };
 
+// Chest is kept off Monday, the busiest day and most people's chest day. It lands on Wednesday and Friday instead.
 export const DAYS: GymDay[] = [
-  { key: "mon", name: "Monday", focus: "Push: chest, shoulders, triceps", recovery: ["Hot tub, 10–15 min", "Massage chair, 15 min"], exercises: [
-    ["Machine chest press", 3, "8–12"], ["Incline dumbbell press (or machine)", 3, "8–12"], ["Machine shoulder press", 3, "8–12"],
-    ["Cable or machine fly", 2, "12–15"], ["Dumbbell lateral raise", 2, "12–15"], ["Rope triceps pushdown", 3, "10–15"]] },
-  { key: "tue", name: "Tuesday", focus: "Pull: back, biceps", recovery: ["CryoLounge chair on heat, 15 min", "Massage gun and stretching in The Tank, 10–15 min"], exercises: [
+  { key: "mon", name: "Monday", focus: "Pull: back, biceps", extra: "Hot tub, 15 min", exercises: [
     ["Lat pulldown", 3, "8–12"], ["Seated cable row", 3, "8–12"], ["Single-arm cable row", 2, "10–12 per side"],
     ["Rear delt machine fly", 3, "12–15"], ["Dumbbell curl", 3, "10–12"], ["Hammer curl", 2, "10–12"]] },
-  { key: "wed", name: "Wednesday", focus: "Legs, front focus", recovery: ["Compression boots in The Tank, 20 min", "Hot tub, 10–15 min"], exercises: [
+  { key: "tue", name: "Tuesday", focus: "Legs, front focus", extra: "Compression boots in The Tank, 20 min", exercises: [
     ["Leg press", 4, "8–12"], ["Hack squat machine (or goblet squat)", 3, "8–12"], ["Leg extension", 3, "10–15"],
     ["Seated leg curl", 3, "10–15"], ["Standing calf raise", 3, "10–15"]] },
-  { key: "thu", name: "Thursday", focus: "Full upper body", recovery: ["Sauna, 10–15 min", "Massage chair, 15 min"], exercises: [
-    ["Incline machine press", 3, "8–12"], ["Neutral-grip pulldown", 3, "8–12"], ["Chest-supported row machine", 3, "8–12"],
-    ["Cable lateral raise", 3, "12–15 per side"], ["Overhead cable triceps extension", 2, "10–15"], ["Cable curl", 2, "10–15"]] },
-  { key: "fri", name: "Friday", focus: "Glutes, hamstrings, core", recovery: ["Hot tub or sauna, 10 min", "Cold plunge, 1–3 min, then massage chair, 15 min"], exercises: [
+  { key: "wed", name: "Wednesday", focus: "Push: chest, shoulders, triceps", extra: "Sauna, 10–15 min", exercises: [
+    ["Machine chest press", 3, "8–12"], ["Incline dumbbell press (or machine)", 3, "8–12"], ["Machine shoulder press", 3, "8–12"],
+    ["Cable or machine fly", 2, "12–15"], ["Dumbbell lateral raise", 2, "12–15"], ["Rope triceps pushdown", 3, "10–15"]] },
+  { key: "thu", name: "Thursday", focus: "Glutes, hamstrings, core", extra: "Compression boots in The Tank, 20 min", exercises: [
     ["Hip thrust machine", 4, "8–12"], ["Dumbbell split squat", 3, "8–10 per side"], ["Lying leg curl", 3, "8–12"],
     ["Hip abduction machine", 2, "12–15"], ["Cable crunch", 2, "10–15"], ["Plank", 2, "30–45 sec"]] },
+  { key: "fri", name: "Friday", focus: "Full upper body", extra: "Hot tub or sauna, 10 min, then cold plunge, 1–3 min", exercises: [
+    ["Incline machine press", 3, "8–12"], ["Neutral-grip pulldown", 3, "8–12"], ["Chest-supported row machine", 3, "8–12"],
+    ["Cable lateral raise", 3, "12–15 per side"], ["Overhead cable triceps extension", 2, "10–15"], ["Cable curl", 2, "10–15"]] },
 ];
 
 /** `week` counts from 0. Weeks 1, 2 and 7 are light: two sets of everything. */
